@@ -1,0 +1,210 @@
+mncs 0.19;
+module web.checks.methods.v1;
+
+use web.method.v1 as method;
+use web.version.v1 as version;
+
+fn spells(data: [byte;8], expected: [byte; up_to 8]) -> (result: bool) {
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && data[i] == expected[i];
+    }
+    return ok;
+}
+
+fn check_parse_get() -> (result: bool) {
+    return method.code_of(method.parse([71, 69, 84],0,3,3)) == 0;
+}
+
+fn check_parse_post() -> (result: bool) {
+    return method.code_of(method.parse([80, 79, 83, 84],0,4,4)) == 1;
+}
+
+fn check_parse_put() -> (result: bool) {
+    return method.code_of(method.parse([80, 85, 84],0,3,3)) == 2;
+}
+
+fn check_parse_delete() -> (result: bool) {
+    return method.code_of(method.parse([68, 69, 76, 69, 84, 69],0,6,6)) == 3;
+}
+
+fn check_parse_head() -> (result: bool) {
+    return method.code_of(method.parse([72, 69, 65, 68],0,4,4)) == 4;
+}
+
+fn check_parse_options() -> (result: bool) {
+    return method.code_of(method.parse([79, 80, 84, 73, 79, 78, 83],0,7,7)) == 5;
+}
+
+fn check_parse_patch() -> (result: bool) {
+    return method.code_of(method.parse([80, 65, 84, 67, 72],0,5,5)) == 6;
+}
+
+fn check_parse_trace() -> (result: bool) {
+    return method.code_of(method.parse([84, 82, 65, 67, 69],0,5,5)) == 7;
+}
+
+fn check_parse_connect() -> (result: bool) {
+    return method.code_of(method.parse([67, 79, 78, 78, 69, 67, 84],0,7,7)) == 8;
+}
+
+fn check_parse_ext() -> (result: bool) {
+    return method.code_of(method.parse([66, 82, 69, 87],0,4,4)) == 9;
+}
+
+fn check_parse_lower() -> (result: bool) {
+    return method.code_of(method.parse([103, 101, 116],0,3,3)) == 9;
+}
+
+fn check_parse_empty() -> (result: bool) {
+    return method.code_of(method.parse([],0,0,0)) == 9;
+}
+
+fn check_token_ok() -> (result: bool) {
+    return method.token_valid([71, 69, 84],0,3,3) == true;
+}
+
+fn check_token_ext_ok() -> (result: bool) {
+    return method.token_valid([88, 45, 67, 85, 83, 84, 79, 77],0,8,8) == true;
+}
+
+fn check_token_space() -> (result: bool) {
+    return method.token_valid([71, 69, 32, 84],0,4,4) == false;
+}
+
+fn check_token_empty() -> (result: bool) {
+    return method.token_valid([],0,0,0) == false;
+}
+
+fn check_token_slash() -> (result: bool) {
+    return method.token_valid([97, 47, 98],0,3,3) == false;
+}
+
+fn check_token_ctl() -> (result: bool) {
+    return method.token_valid([71, 69, 1, 84],0,4,4) == false;
+}
+
+fn check_token_long() -> (result: bool) {
+    return method.token_valid([65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65],0,17,17) == false;
+}
+
+fn check_method_get() -> (result: bool) {
+    let m: Method = Method.GET;
+    let t: MethodText = method.text(m);
+    let expected: [byte; up_to 8] = [71, 69, 84];
+    return method.code_of(m) == 0 && method.code_of(method.method_of(0)) == 0
+        && method.is_safe(m) == true && method.is_idempotent(m) == true
+        && t.length == expected.len && spells(t.data,expected);
+}
+
+fn check_method_post() -> (result: bool) {
+    let m: Method = Method.POST;
+    let t: MethodText = method.text(m);
+    let expected: [byte; up_to 8] = [80, 79, 83, 84];
+    return method.code_of(m) == 1 && method.code_of(method.method_of(1)) == 1
+        && method.is_safe(m) == false && method.is_idempotent(m) == false
+        && t.length == expected.len && spells(t.data,expected);
+}
+
+fn check_method_put() -> (result: bool) {
+    let m: Method = Method.PUT;
+    let t: MethodText = method.text(m);
+    let expected: [byte; up_to 8] = [80, 85, 84];
+    return method.code_of(m) == 2 && method.code_of(method.method_of(2)) == 2
+        && method.is_safe(m) == false && method.is_idempotent(m) == true
+        && t.length == expected.len && spells(t.data,expected);
+}
+
+fn check_method_delete() -> (result: bool) {
+    let m: Method = Method.DELETE;
+    let t: MethodText = method.text(m);
+    let expected: [byte; up_to 8] = [68, 69, 76, 69, 84, 69];
+    return method.code_of(m) == 3 && method.code_of(method.method_of(3)) == 3
+        && method.is_safe(m) == false && method.is_idempotent(m) == true
+        && t.length == expected.len && spells(t.data,expected);
+}
+
+fn check_method_head() -> (result: bool) {
+    let m: Method = Method.HEAD;
+    let t: MethodText = method.text(m);
+    let expected: [byte; up_to 8] = [72, 69, 65, 68];
+    return method.code_of(m) == 4 && method.code_of(method.method_of(4)) == 4
+        && method.is_safe(m) == true && method.is_idempotent(m) == true
+        && t.length == expected.len && spells(t.data,expected);
+}
+
+fn check_method_options() -> (result: bool) {
+    let m: Method = Method.OPTIONS;
+    let t: MethodText = method.text(m);
+    let expected: [byte; up_to 8] = [79, 80, 84, 73, 79, 78, 83];
+    return method.code_of(m) == 5 && method.code_of(method.method_of(5)) == 5
+        && method.is_safe(m) == true && method.is_idempotent(m) == true
+        && t.length == expected.len && spells(t.data,expected);
+}
+
+fn check_method_patch() -> (result: bool) {
+    let m: Method = Method.PATCH;
+    let t: MethodText = method.text(m);
+    let expected: [byte; up_to 8] = [80, 65, 84, 67, 72];
+    return method.code_of(m) == 6 && method.code_of(method.method_of(6)) == 6
+        && method.is_safe(m) == false && method.is_idempotent(m) == false
+        && t.length == expected.len && spells(t.data,expected);
+}
+
+fn check_method_trace() -> (result: bool) {
+    let m: Method = Method.TRACE;
+    let t: MethodText = method.text(m);
+    let expected: [byte; up_to 8] = [84, 82, 65, 67, 69];
+    return method.code_of(m) == 7 && method.code_of(method.method_of(7)) == 7
+        && method.is_safe(m) == true && method.is_idempotent(m) == true
+        && t.length == expected.len && spells(t.data,expected);
+}
+
+fn check_method_connect() -> (result: bool) {
+    let m: Method = Method.CONNECT;
+    let t: MethodText = method.text(m);
+    let expected: [byte; up_to 8] = [67, 79, 78, 78, 69, 67, 84];
+    return method.code_of(m) == 8 && method.code_of(method.method_of(8)) == 8
+        && method.is_safe(m) == false && method.is_idempotent(m) == false
+        && t.length == expected.len && spells(t.data,expected);
+}
+
+fn check_method_ext() -> (result: bool) {
+    let m: Method = Method.EXT;
+    let t: MethodText = method.text(m);
+    let expected: [byte; up_to 8] = [];
+    return method.code_of(m) == 9 && method.code_of(method.method_of(9)) == 9
+        && method.is_safe(m) == false && method.is_idempotent(m) == false
+        && t.length == expected.len && spells(t.data,expected);
+}
+
+fn check_unknown_code() -> (result: bool) {
+    return method.code_of(method.method_of(99)) == 9;
+}
+
+fn check_version_v11() -> (result: bool) {
+    return version.parse([72, 84, 84, 80, 47, 49, 46, 49],0,8,8) == 1;
+}
+
+fn check_version_v10() -> (result: bool) {
+    return version.parse([72, 84, 84, 80, 47, 49, 46, 48],0,8,8) == 0;
+}
+
+fn check_version_v20() -> (result: bool) {
+    return version.parse([72, 84, 84, 80, 47, 50, 46, 48],0,8,8) == 2;
+}
+
+fn check_version_short() -> (result: bool) {
+    return version.parse([72, 84, 84, 80, 47, 49],0,6,6) == 2;
+}
+
+fn check_version_long() -> (result: bool) {
+    return version.parse([72, 84, 84, 80, 47, 49, 46, 49, 50],0,9,9) == 2;
+}
+
+fn check_version_empty() -> (result: bool) {
+    return version.parse([],0,0,0) == 2;
+}
+
+fn check_version_bad_minor() -> (result: bool) {
+    return version.parse([72, 84, 84, 80, 47, 49, 46, 57],0,8,8) == 2;
+}

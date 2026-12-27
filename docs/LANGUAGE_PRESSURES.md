@@ -59,7 +59,7 @@ with explicit effects, or a tracked RFC with milestones.
 Other projects likely affected: mncs-service, mncs-fabric, mncs-engine,
 any distributed MNCS system.
 
-Evidence/tests: `src/web/transport.mncs`, `tests/test_transport.py`
+Evidence/tests: `src/web/transport.mncs`, `tests/native/pipes.mncs`
 (pipe loopback stands in for the socket test).
 
 ## WEB-P-002 — Exact-array record fields cannot borrow as bounded views
@@ -108,7 +108,7 @@ fields), mncs-crypto (state records), any parser holding buffers in
 records — i.e. all three confirmed parser-like workloads.
 
 Evidence/tests: `repro/borrow-field-view.mncs` (1 error, MNE163);
-workaround sites pass the full suite (`tests/test_fragmentation.py`).
+workaround sites pass the full suite (`tests/native/fragments.mncs`).
 
 ## WEB-P-003 — Bulk span-copy primitive (resolved)
 
@@ -315,7 +315,7 @@ Other projects likely affected: mncs-service, mncs-ui (callbacks),
 mncs-cli (subcommands).
 
 Evidence/tests: `src/web/router.mncs` (`handler: u64`),
-`src/web/app.mncs` (`dispatch`), `tests/test_app.py`.
+`src/web/app.mncs` (`dispatch`), `tests/native/service.mncs`.
 
 ## WEB-P-008 — No traits/interfaces for transport abstraction
 
@@ -427,114 +427,39 @@ Other projects likely affected: mncs-store (multi-chunk objects),
 mncs-media, mncs-doc.
 
 Evidence/tests: `[capacities]` in `mncs-web.toml`;
-`BodyTooLarge`/`HeadTooLarge` cases in `tests/test_parser.py`.
+`BodyTooLarge`/`HeadTooLarge` cases in `tests/native/rejections.mncs`.
 
-## WEB-P-011 — Record corpus field order: bytecode accepts declaration order, compiled backends demand canonical order
+## WEB-P-011 — Record field order across backends
 
-- Status: open
-- Severity: major (silent cross-backend divergence; every synthesized
-  record argument was rejected on wasm)
-- Category: compiler/backends (value-contract validation)
+Resolved for the three HeaderBlock fixtures on the current release CLI.
+The original interpreter accepted declaration order while compiled
+backends rejected it or bound nested header fields positionally.
 
-What mncs-web was trying to implement: corpus arguments carrying
-synthesized records (`HeaderBlock` for header lookup, `RouteTable` for
-custom-table routing, `Parser` for record-threading paths).
+Run `tests/native/records.mncs` with `tests/corpora/records.json`
+(canonical order), `repro/declaration.json` (outer declaration order)
+and `repro/nested.json` (inner declaration order). Each call must find
+the Host value at offset 6 with length 2. The manifest runs all three
+on every backend. Application tests also build records directly in MNCS.
 
-Expected behavior: record fields match by name (MNCS records are
-nominal, name-matched values), so field order in a corpus argument
-should not matter — or the corpus schema should state a canonical
-order.
+## WEB-P-012 — Native feed staging
 
-Actual behavior: the bytecode interpreter accepts record fields in
-source declaration order, but `mncs-portable-wasm-mvp` rejects the
-same argument with `invalid_request: backend request violates the
-language-owned value contract`. Reordering fields alphabetically —
-the order used in the `type_identity` spelling — is accepted on wasm
-AND on bytecode with identical results. The compiled-backend check
-(`backend_input_matches` in `mncs-codegen/src/lib.rs`) zips contract
-fields with value fields positionally (`name == field_name` per
-position), so any order other than the contract's canonical order
-fails. The contract order is alphabetical for every record observed
-(`Route`, `RouteTable`, `Header`, `HeaderBlock`, `Parser`,
-`ParseOut`, `GetOut`).
+Resolved for the Web corpus. Two independent problems affected this
+workload. The original branchless copy lowering eagerly loaded inactive
+source lanes. The compiler fix clamps those lanes before loading.
+The five- and thirteen-live-chunk cases in `tests/native/staging.mncs`
+retain the original boundary.
 
-Why this is a language/runtime issue: two conforming backends
-disagree on whether a valid value is valid. Either the corpus schema
-should mandate canonical field order (and the bytecode backend should
-enforce it, so producers learn the rule), or the compiled-backend
-check should match fields by name. Today the lenient backend teaches
-producers an order the strict backends reject, and the rejection
-carries no hint (no expected-vs-actual field listing).
+A separate arena limit remained when `build_chunk` constructed every
+256-byte carrier by replacing one lane at a time. On the current release
+CLI the one-byte feeds for 37, 57 and 96 bytes exhausted the bounded
+native arena on C11 and LLVM. Five-byte chunks passed. Cranelift passed
+both sizes. The earlier two-live-chunk cap masked those differences.
 
-Worse, the strictness is only skin-deep: top-level record fields are
-validated positionally (wrong order rejected), but NESTED records
-inside sequences pass validation unchecked (`scalar_field_matches`
-returns true for any sequence) and are then bound positionally —
-declaration-order nested records are silently misread instead of
-rejected. Demonstrated in the reproducer: canonical top-level order
-with declaration-order nested `Header` values returns
-`found: false` for a present header (the spans bind to the wrong
-fields); fully canonical order returns the correct span. A rejection
-would be a papercut; a silent wrong read is a soundness hole in
-cross-backend corpus validity.
-
-Current workaround: `REC` in `tests/web_exec.py` sorts fields into
-canonical (alphabetical) order at every nesting level; nested RECs
-are sorted recursively by construction. Guarded by
-`tests/test_harness.py`.
-
-Cost of the workaround: trivial in code, but every downstream corpus
-producer must independently discover the canonical-order rule; the
-divergence stays a trap for other projects until the backends agree.
-
-Desired capability: backends agree — either all enforce canonical
-order with a diagnostic that names the expected order, or all match
-by name.
-
-Other projects likely affected: any project synthesizing record
-corpus arguments (mncs-store, conformance suites).
-
-Evidence/tests: `repro/record-field-order.py` (same call, both
-orders, prints both verdicts); `tests/test_harness.py`;
-wasm `invalid_request` failures in the pre-fix full-matrix log
-(`test_header_block_ops`, `test_custom_table_priority_and_wildcard`,
-`test_parser_record_paths`).
-
-## WEB-P-012 — Native backends trap past small feed-staging counts (partially resolved)
-
-- Status: partially resolved; residual native-arena pressure remains open
-- Severity: major (cross-backend convergence still has a native ceiling)
-- Category: compiler/backends (codegen resource scaling)
-
-The historical 5-live control / 13-live trigger had two overlapping
-causes. The branchless `copy_span` lowering eagerly loaded a source
-lane even when the lane was outside the destination window;
-`lane - dst_at` could therefore wrap into a negative address when the
-source was an externally supplied packed byte view. Separately, larger
-native runs exhaust the bounded canonical-cell arena.
-
-Resolution to date: the canonical WASM lowering now clamps the source
-index to zero for inactive lanes while retaining the checked source
-index for lanes inside the requested window. The fix is backend-neutral
-in semantics and is pinned by `external_view_large_offset` in the
-`pressure-span-copy` corpus. The former 13-live trigger now returns on
-all five executable backends, and portable WASM runs the complete
-1/5/64-byte chunk battery. C11/LLVM/Cranelift still exhaust their
-bounded native arena above two live chunks, but now return the named
-`MNCS_RSRC_EXHAUSTED` status rather than the old opaque trap/null
-reason.
-
-Current workaround: `BACKEND_LIVE_CAP` remains explicit in
-`tests/test_fragmentation.py` (bytecode/WASM complete; C11/LLVM/Cranelift
-two live chunks), with every excluded size printed and tabulated. The
-remaining static-capacity cost is tracked separately as `WEB-P-004`.
-
-Evidence/tests: `repro/feed-chunk-trap.py` returns both the 5-live
-control and 13-live trigger on all five executable backends; the
-uncapped chunk matrix passes 6 cases and reaches the named native arena
-limit on 9 cases; `mncs-language` `da71b8c` / main descendant contains
-the lowering fix. The unresolved portion is native arena scaling, not
-a missing source construct.
+The parser now bounds the source by the supplied length and live view,
+then copies the active span into a zero-filled carrier. It still stages
+each chunk separately. All backends use the same fragmentation corpus,
+including one-byte chunks. This result applies to the tested messages.
+Larger inputs still require their own resource measurements.
 
 ## Investigated but rejected (not language pressures)
 
@@ -562,4 +487,4 @@ a missing source construct.
   follows its own tier scheme (`1000 + kind*10 + error` for first-parse
   failure); kind 2 + error 16 (`UnsupportedTransfer`) yields 1036, and
   no 2xxx tier exists in `request_roundtrip`. Fixed the test, not the
-  source (`tests/test_roundtrip.py`).
+  source (`tests/native/laws.mncs`).

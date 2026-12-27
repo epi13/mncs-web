@@ -9,7 +9,7 @@ toolchain = "mncs-language (external, read-only)"
 
 [paths]
 sources = ["src/web"]
-tests = ["tests/corpora"]
+tests = ["tests/native", "tests/corpora"]
 examples = ["examples"]
 benchmarks = ["benchmarks"]
 docs = ["docs"]
@@ -26,10 +26,11 @@ executable = [
   "mncs-cranelift",
 ]
 # Fast backends run in the default suite (no external toolchain).
-# Set MNCS_BACKENDS to run the full matrix explicitly.
+# The repository manifest lists each backend invocation independently.
 
 [limits]
-corpus_step_budget = 200000
+# Each corpus request declares its own budget.
+corpus_step_budget = 10000000
 max_sequence_bound = 1024
 max_vector_lanes = 64
 counted_bound_per_level = 1024

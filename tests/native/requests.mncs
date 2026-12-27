@@ -1,0 +1,184 @@
+mncs 0.19;
+module web.checks.requests.v1;
+
+use web.parser.v1 as parser;
+
+fn span(buf: [byte; up_to 1024], start: u64, size: u64, expected: [byte; up_to 1024]) -> (result: bool) {
+    if size != expected.len || start > buf.len { return false; }
+    if size > buf.len - start { return false; }
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && buf[start+i] == expected[i];
+    }
+    return ok;
+}
+
+fn check_min_get() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nHost: example.com\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 0 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47])
+        && p.head.headers.count == 1
+        && p.head.has_content_length == false && p.head.content_length == 0
+        && span(raw,p.head.body_start,p.head.body_len,[])
+        && span(raw,p.head.headers.headers[0].name_start,p.head.headers.headers[0].name_len,[72, 111, 115, 116])
+        && span(raw,p.head.headers.headers[0].value_start,p.head.headers.headers[0].value_len,[101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109]);
+}
+
+fn check_http10() -> (result: bool) {
+    // b'GET / HTTP/1.0\r\nHost: h\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 48, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 0 && p.head.version == 0
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47])
+        && p.head.headers.count == 1
+        && p.head.has_content_length == false && p.head.content_length == 0
+        && span(raw,p.head.body_start,p.head.body_len,[])
+        && span(raw,p.head.headers.headers[0].name_start,p.head.headers.headers[0].name_len,[72, 111, 115, 116])
+        && span(raw,p.head.headers.headers[0].value_start,p.head.headers.headers[0].value_len,[104]);
+}
+
+fn check_multi() -> (result: bool) {
+    // b'POST /a?x=1 HTTP/1.1\r\nHost: h\r\nX-E: \r\nX-O:   v\t \r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 97, 63, 120, 61, 49, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 88, 45, 69, 58, 32, 13, 10, 88, 45, 79, 58, 32, 32, 32, 118, 9, 32, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 1 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47, 97])
+        && p.head.headers.count == 3
+        && p.head.has_content_length == false && p.head.content_length == 0
+        && span(raw,p.head.body_start,p.head.body_len,[])
+        && span(raw,p.head.headers.headers[0].name_start,p.head.headers.headers[0].name_len,[72, 111, 115, 116])
+        && span(raw,p.head.headers.headers[0].value_start,p.head.headers.headers[0].value_len,[104])
+        && span(raw,p.head.headers.headers[1].name_start,p.head.headers.headers[1].name_len,[88, 45, 69])
+        && span(raw,p.head.headers.headers[1].value_start,p.head.headers.headers[1].value_len,[])
+        && span(raw,p.head.headers.headers[2].name_start,p.head.headers.headers[2].name_len,[88, 45, 79])
+        && span(raw,p.head.headers.headers[2].value_start,p.head.headers.headers[2].value_len,[118]);
+}
+
+fn check_ext() -> (result: bool) {
+    // b'BREW /thing HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [66, 82, 69, 87, 32, 47, 116, 104, 105, 110, 103, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 9 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47, 116, 104, 105, 110, 103])
+        && p.head.headers.count == 0
+        && p.head.has_content_length == false && p.head.content_length == 0
+        && span(raw,p.head.body_start,p.head.body_len,[])
+        && span(raw,p.head.ext_start,p.head.ext_len,[66, 82, 69, 87]);
+}
+
+fn check_asterisk() -> (result: bool) {
+    // b'OPTIONS * HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [79, 80, 84, 73, 79, 78, 83, 32, 42, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 5 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[42])
+        && p.head.headers.count == 0
+        && p.head.has_content_length == false && p.head.content_length == 0
+        && span(raw,p.head.body_start,p.head.body_len,[]);
+}
+
+fn check_post_body() -> (result: bool) {
+    // b'POST /items HTTP/1.1\r\nHost: h\r\nContent-Length: 5\r\n\r\nhello'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 105, 116, 101, 109, 115, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 53, 13, 10, 13, 10, 104, 101, 108, 108, 111];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 1 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47, 105, 116, 101, 109, 115])
+        && p.head.headers.count == 2
+        && p.head.has_content_length == true && p.head.content_length == 5
+        && span(raw,p.head.body_start,p.head.body_len,[104, 101, 108, 108, 111])
+        && span(raw,p.head.headers.headers[0].name_start,p.head.headers.headers[0].name_len,[72, 111, 115, 116])
+        && span(raw,p.head.headers.headers[0].value_start,p.head.headers.headers[0].value_len,[104])
+        && span(raw,p.head.headers.headers[1].name_start,p.head.headers.headers[1].name_len,[67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104])
+        && span(raw,p.head.headers.headers[1].value_start,p.head.headers.headers[1].value_len,[53]);
+}
+
+fn check_cl_zero() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length: 0\r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 48, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 1 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47, 120])
+        && p.head.headers.count == 1
+        && p.head.has_content_length == true && p.head.content_length == 0
+        && span(raw,p.head.body_start,p.head.body_len,[])
+        && span(raw,p.head.headers.headers[0].name_start,p.head.headers.headers[0].name_len,[67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104])
+        && span(raw,p.head.headers.headers[0].value_start,p.head.headers.headers[0].value_len,[48]);
+}
+
+fn check_dup_cl_same() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length: 3\r\nContent-Length: 3\r\n\r\nabc'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 51, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 51, 13, 10, 13, 10, 97, 98, 99];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 1 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47, 120])
+        && p.head.headers.count == 2
+        && p.head.has_content_length == true && p.head.content_length == 3
+        && span(raw,p.head.body_start,p.head.body_len,[97, 98, 99])
+        && span(raw,p.head.headers.headers[0].name_start,p.head.headers.headers[0].name_len,[67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104])
+        && span(raw,p.head.headers.headers[0].value_start,p.head.headers.headers[0].value_len,[51])
+        && span(raw,p.head.headers.headers[1].name_start,p.head.headers.headers[1].name_len,[67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104])
+        && span(raw,p.head.headers.headers[1].value_start,p.head.headers.headers[1].value_len,[51]);
+}
+
+fn check_case_cl() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\ncontent-length: 4\r\n\r\nabcd'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104, 58, 32, 52, 13, 10, 13, 10, 97, 98, 99, 100];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 1 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47, 120])
+        && p.head.headers.count == 1
+        && p.head.has_content_length == true && p.head.content_length == 4
+        && span(raw,p.head.body_start,p.head.body_len,[97, 98, 99, 100])
+        && span(raw,p.head.headers.headers[0].name_start,p.head.headers.headers[0].name_len,[99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104])
+        && span(raw,p.head.headers.headers[0].value_start,p.head.headers.headers[0].value_len,[52]);
+}
+
+fn check_colon_value() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nX-A: b:c\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 88, 45, 65, 58, 32, 98, 58, 99, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 0 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47])
+        && p.head.headers.count == 1
+        && p.head.has_content_length == false && p.head.content_length == 0
+        && span(raw,p.head.body_start,p.head.body_len,[])
+        && span(raw,p.head.headers.headers[0].name_start,p.head.headers.headers[0].name_len,[88, 45, 65])
+        && span(raw,p.head.headers.headers[0].value_start,p.head.headers.headers[0].value_len,[98, 58, 99]);
+}
+
+fn check_query_multi() -> (result: bool) {
+    // b'GET /s?a=1&a=2 HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 115, 63, 97, 61, 49, 38, 97, 61, 50, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 0 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47, 115])
+        && p.head.headers.count == 0
+        && p.head.has_content_length == false && p.head.content_length == 0
+        && span(raw,p.head.body_start,p.head.body_len,[]);
+}
+
+fn check_te_empty() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nTransfer-Encoding:\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 84, 114, 97, 110, 115, 102, 101, 114, 45, 69, 110, 99, 111, 100, 105, 110, 103, 58, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.error == 0 && p.consumed == raw.len && !p.is_response
+        && p.head.method == 0 && p.head.version == 1
+        && span(raw,p.head.target.path_start,p.head.target.path_len,[47])
+        && p.head.headers.count == 1
+        && p.head.has_content_length == false && p.head.content_length == 0
+        && span(raw,p.head.body_start,p.head.body_len,[])
+        && span(raw,p.head.headers.headers[0].name_start,p.head.headers.headers[0].name_len,[84, 114, 97, 110, 115, 102, 101, 114, 45, 69, 110, 99, 111, 100, 105, 110, 103])
+        && span(raw,p.head.headers.headers[0].value_start,p.head.headers.headers[0].value_len,[]);
+}

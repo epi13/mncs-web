@@ -1,0 +1,152 @@
+mncs 0.19;
+module web.checks.laws.v1;
+
+use web.roundtrip.v1 as roundtrip;
+
+fn check_request_0() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nHost: example.com\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_1() -> (result: bool) {
+    // b'GET / HTTP/1.0\r\nHost: h\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 48, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_2() -> (result: bool) {
+    // b'POST /a?x=1 HTTP/1.1\r\nHost: h\r\nX-E: \r\nX-O:   v\t \r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 97, 63, 120, 61, 49, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 88, 45, 69, 58, 32, 13, 10, 88, 45, 79, 58, 32, 32, 32, 118, 9, 32, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_3() -> (result: bool) {
+    // b'BREW /thing HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [66, 82, 69, 87, 32, 47, 116, 104, 105, 110, 103, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_4() -> (result: bool) {
+    // b'OPTIONS * HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [79, 80, 84, 73, 79, 78, 83, 32, 42, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_5() -> (result: bool) {
+    // b'POST /items HTTP/1.1\r\nHost: h\r\nContent-Length: 5\r\n\r\nhello'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 105, 116, 101, 109, 115, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 53, 13, 10, 13, 10, 104, 101, 108, 108, 111];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_6() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length: 0\r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 48, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_7() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length: 3\r\nContent-Length: 3\r\n\r\nabc'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 51, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 51, 13, 10, 13, 10, 97, 98, 99];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_8() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\ncontent-length: 4\r\n\r\nabcd'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 99, 111, 110, 116, 101, 110, 116, 45, 108, 101, 110, 103, 116, 104, 58, 32, 52, 13, 10, 13, 10, 97, 98, 99, 100];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_9() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nX-A: b:c\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 88, 45, 65, 58, 32, 98, 58, 99, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_10() -> (result: bool) {
+    // b'GET /s?a=1&a=2 HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 115, 63, 97, 61, 49, 38, 97, 61, 50, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_11() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nTransfer-Encoding:\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 84, 114, 97, 110, 115, 102, 101, 114, 45, 69, 110, 99, 111, 100, 105, 110, 103, 58, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_12() -> (result: bool) {
+    // b'PUT /big HTTP/1.1\r\nHost: h\r\nA: 1\r\nB: 2\r\nC: 3\r\nD: 4\r\nE: 5\r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 85, 84, 32, 47, 98, 105, 103, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 65, 58, 32, 49, 13, 10, 66, 58, 32, 50, 13, 10, 67, 58, 32, 51, 13, 10, 68, 58, 32, 52, 13, 10, 69, 58, 32, 53, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 0;
+}
+
+fn check_request_13() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 84, 114, 97, 110, 115, 102, 101, 114, 45, 69, 110, 99, 111, 100, 105, 110, 103, 58, 32, 99, 104, 117, 110, 107, 101, 100, 13, 10, 13, 10];
+    return roundtrip.request_roundtrip(raw,raw.len,512,512,32,1024,1024) == 1036;
+}
+
+fn check_response_0() -> (result: bool) {
+    // b'{"status":"ok"}'
+    let body: [byte; up_to 256] = [123, 34, 115, 116, 97, 116, 117, 115, 34, 58, 34, 111, 107, 34, 125];
+    let blank: [byte;256] = [0;256];
+    let padded: [byte;256] = copy_span(blank,0,body,0,body.len);
+    return roundtrip.response_roundtrip(200,2,padded,body.len) == 0;
+}
+
+fn check_response_1() -> (result: bool) {
+    // b'{"created":true}'
+    let body: [byte; up_to 256] = [123, 34, 99, 114, 101, 97, 116, 101, 100, 34, 58, 116, 114, 117, 101, 125];
+    let blank: [byte;256] = [0;256];
+    let padded: [byte;256] = copy_span(blank,0,body,0,body.len);
+    return roundtrip.response_roundtrip(201,2,padded,body.len) == 0;
+}
+
+fn check_response_2() -> (result: bool) {
+    // b''
+    let body: [byte; up_to 256] = [];
+    let blank: [byte;256] = [0;256];
+    let padded: [byte;256] = copy_span(blank,0,body,0,body.len);
+    return roundtrip.response_roundtrip(204,0,padded,body.len) == 0;
+}
+
+fn check_response_3() -> (result: bool) {
+    // b''
+    let body: [byte; up_to 256] = [];
+    let blank: [byte;256] = [0;256];
+    let padded: [byte;256] = copy_span(blank,0,body,0,body.len);
+    return roundtrip.response_roundtrip(404,1,padded,body.len) == 0;
+}
+
+fn check_response_4() -> (result: bool) {
+    // b'boom'
+    let body: [byte; up_to 256] = [98, 111, 111, 109];
+    let blank: [byte;256] = [0;256];
+    let padded: [byte;256] = copy_span(blank,0,body,0,body.len);
+    return roundtrip.response_roundtrip(500,1,padded,body.len) == 0;
+}
+
+fn check_response_5() -> (result: bool) {
+    // b'teapot'
+    let body: [byte; up_to 256] = [116, 101, 97, 112, 111, 116];
+    let blank: [byte;256] = [0;256];
+    let padded: [byte;256] = copy_span(blank,0,body,0,body.len);
+    return roundtrip.response_roundtrip(418,2,padded,body.len) == 0;
+}
+
+fn check_response_6() -> (result: bool) {
+    // b''
+    let body: [byte; up_to 256] = [];
+    let blank: [byte;256] = [0;256];
+    let padded: [byte;256] = copy_span(blank,0,body,0,body.len);
+    return roundtrip.response_roundtrip(505,1,padded,body.len) == 0;
+}
+
+fn check_response_7() -> (result: bool) {
+    // b'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+    let body: [byte; up_to 256] = [120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120];
+    let blank: [byte;256] = [0;256];
+    let padded: [byte;256] = copy_span(blank,0,body,0,body.len);
+    return roundtrip.response_roundtrip(200,0,padded,body.len) == 0;
+}

@@ -1,0 +1,31 @@
+mncs 0.19;
+module web.checks.loopback.v1;
+
+use web.transport.v1 as transport;
+use web.app.v1 as app;
+use web.encode.v1 as encode;
+
+fn check_loopback() -> (result: bool) {
+    // b'GET /health HTTP/1.1\r\nHost: h\r\n\r\n'
+    let request: [byte; up_to 256] = [71, 69, 84, 32, 47, 104, 101, 97, 108, 116, 104, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 13, 10];
+    // b'HTTP/1.1 200 OK\r\nContent-Length: 15\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'
+    let expected: [byte; up_to 256] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 50, 48, 48, 32, 79, 75, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 49, 53, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101, 58, 32, 97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 106, 115, 111, 110, 13, 10, 67, 111, 110, 110, 101, 99, 116, 105, 111, 110, 58, 32, 99, 108, 111, 115, 101, 13, 10, 13, 10, 123, 34, 115, 116, 97, 116, 117, 115, 34, 58, 34, 111, 107, 34, 125];
+    let first: WriteOut = transport.pipe_write(transport.pipe_new(),request,request.len);
+    let req: ReadOut = transport.pipe_read(first.pipe,256);
+    iterate i over request carrying intact: bool = true {
+        next intact = intact && req.data[i] == request[i];
+    }
+    if !intact || req.kind != 0 || req.length != request.len { return false; }
+    let blank: [byte;1024] = [0;1024];
+    let buf: [byte;1024] = copy_span(blank,0,req.data,0,req.length);
+    let enc: EncodeOut = app.serve_bytes(buf[0..req.length],req.length,512,512,32,1024,1024);
+    if enc.truncated || enc.length != expected.len { return false; }
+    let slot: [byte;256] = [0;256];
+    let response: [byte;256] = copy_span(slot,0,enc.data,0,enc.length);
+    let second: WriteOut = transport.pipe_write(transport.pipe_new(),response[0..enc.length],enc.length);
+    let res: ReadOut = transport.pipe_read(second.pipe,256);
+    iterate j over expected carrying ok: bool = true {
+        next ok = ok && response[j] == expected[j] && res.data[j] == expected[j];
+    }
+    return first.accepted && second.accepted && ok && res.kind == 0 && res.length == expected.len;
+}

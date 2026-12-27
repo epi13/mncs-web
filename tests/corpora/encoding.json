@@ -1,0 +1,146 @@
+{
+ "schema_version": "0.2",
+ "name": "encoding",
+ "cases": [
+  {
+   "id": "check_http11_200",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.encoding.v1",
+     "function": "check_http11_200"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_http11_404",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.encoding.v1",
+     "function": "check_http11_404"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_http11_501",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.encoding.v1",
+     "function": "check_http11_501"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_http11_414",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.encoding.v1",
+     "function": "check_http11_414"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_http11_204",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.encoding.v1",
+     "function": "check_http11_204"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_http10_200",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.encoding.v1",
+     "function": "check_http10_200"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_large_body",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.encoding.v1",
+     "function": "check_large_body"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "schema_version": "0.2",
+ "name": "hello",
+ "cases": [
+  {
+   "id": "entry_health_status",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "ex.hello.v1",
+     "function": "entry_health_status"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "integer": {
+      "value": 200,
+      "type": {
+       "bits": 16,
+       "signed": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "entry_health_body_len",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "ex.hello.v1",
+     "function": "entry_health_body_len"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "integer": {
+      "value": 15,
+      "type": {
+       "bits": 64,
+       "signed": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "entry_user_status",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "ex.hello.v1",
+     "function": "entry_user_status"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "integer": {
+      "value": 200,
+      "type": {
+       "bits": 16,
+       "signed": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "entry_missing_status",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "ex.hello.v1",
+     "function": "entry_missing_status"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "integer": {
+      "value": 404,
+      "type": {
+       "bits": 16,
+       "signed": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "entry_health_wire_len",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "ex.hello.v1",
+     "function": "entry_health_wire_len"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "integer": {
+      "value": 105,
+      "type": {
+       "bits": 64,
+       "signed": false
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

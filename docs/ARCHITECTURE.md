@@ -25,7 +25,7 @@ memory-backed transport pipes
         ↓
 deterministic router + demo handlers (request → handler → response)
         ↓
-pytest suite driving real MNCS executions (no reimplementation oracles)
+native MNCS checks evaluated by experiment run
 ```
 
 ## Layers and modules
@@ -75,11 +75,10 @@ leniency is a smuggling vector.
 
 ## Boundaries
 
-- **Corpus/host ABI is flat**: scalars + byte views in, records out.
-  In-language code uses rich records freely; corpus-facing functions
-  take scalars and views only (record-typed *arguments* need fragile
-  identity JSON, so tests synthesize them from a harvested identity
-  cache — see `tests/web_exec.py` `ensure_identities`).
+- **Verification boundary** — native check modules pass records directly
+  between calls. The experiment corpus supplies scalar parameters and
+  expected verdicts. The record-order witnesses also pass an explicit
+  nested HeaderBlock across the experiment boundary.
 - **Errors are data**: hostile bytes produce `Error` codes, never traps.
   `fail` is reserved for internal defects (none reachable in v1).
 - **Overflow saturates and reports**: the encoder reports `truncated`

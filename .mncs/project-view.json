@@ -12,11 +12,11 @@
   ],
   "dependencies": [],
   "entry": [
-    "bash scripts/run_suite.sh"
+    "env MNCS_LIBRARY_PATH=src:../mncs-stdlib/library ../mncs-language/target/release/mncs experiment run tests/native/smoke.mncs --backend mncs-research-bytecode --corpus tests/corpora/smoke.json --output-dir target/smoke/mncs-research-bytecode"
   ],
   "purpose": "Machine-native web application infrastructure for MNCS: concise HTTP/web-service development with explicit machine semantics, typed effects, deterministic behavior, and inspectable execution.",
   "repository": "mncs-web",
   "schema_version": "mncs.project-view/1",
-  "source_identity": "sha256:22387776adfd6dab439d86ae2e517eab8896f248c34d7f80e44f48f2b2d9eeb0",
+  "source_identity": "sha256:489c1eea9769d611b50856e22b66bdd0827a1da23a52547e1b0612790dfbb0f0",
   "structure": {}
 }

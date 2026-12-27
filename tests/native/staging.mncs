@@ -1,0 +1,18 @@
+mncs 0.19;
+module web.checks.staging.v1;
+
+use web.parser.v1 as parser;
+
+// WEB-P-012. Exercise both sides of the old inactive-lane failure.
+fn check_control() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [71,69,84,32,47];
+    let state: FeedState = parser.feed_pattern(raw,raw.len,1,512,512,32,1024,1024);
+    return state.kind == 1 && state.staged_len == 5;
+}
+
+fn check_thirteen_chunks() -> (result: bool) {
+    // GET / HTTP/1.1 with Host example.com
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 13, 10, 13, 10];
+    let state: FeedState = parser.feed_pattern(raw,raw.len,3,512,512,32,1024,1024);
+    return state.kind == 0 && state.consumed == raw.len && state.staged_len == raw.len;
+}

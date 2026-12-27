@@ -1,0 +1,25 @@
+mncs 0.19;
+module web.checks.smoke.v1;
+
+use web.parser.v1 as parser;
+use web.app.v1 as app;
+use web.encode.v1 as encode;
+use web.limits.v1 as limits;
+
+fn matches(out: EncodeOut, expected: [byte; up_to 1024]) -> (result: bool) {
+    if out.truncated || out.length != expected.len { return false; }
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && out.data[i] == expected[i];
+    }
+    return ok;
+}
+
+fn check_health() -> (result: bool) {
+    // b'GET /health HTTP/1.1\r\nHost: h\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 104, 101, 97, 108, 116, 104, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 13, 10];
+    // b'HTTP/1.1 200 OK\r\nContent-Length: 15\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'
+    let expected: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 50, 48, 48, 32, 79, 75, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 49, 53, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101, 58, 32, 97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 106, 115, 111, 110, 13, 10, 67, 111, 110, 110, 101, 99, 116, 105, 111, 110, 58, 32, 99, 108, 111, 115, 101, 13, 10, 13, 10, 123, 34, 115, 116, 97, 116, 117, 115, 34, 58, 34, 111, 107, 34, 125];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return limits.static_wire() == 1024 && p.kind == 0 && p.consumed == raw.len
+        && matches(app.serve_bytes(raw,raw.len,512,512,32,1024,1024),expected);
+}

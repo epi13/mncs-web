@@ -1,0 +1,68 @@
+mncs 0.19;
+module web.checks.pipes.v1;
+
+use web.transport.v1 as transport;
+
+
+fn check_writes() -> (result: bool) {
+    let p: Pipe = transport.pipe_new();
+    let r: WriteOut = transport.pipe_write(p,[65, 66, 67],3);
+    let empty: WriteOut = transport.pipe_write(p,[],0);
+    let full: Pipe = Pipe { data: [65;1024], length: 1020, read_pos: 0 };
+    let blocked: WriteOut = transport.pipe_write(full,[49, 50, 51, 52, 53],5);
+    return r.accepted && !r.blocked && r.pipe.length == 3
+        && r.pipe.data[0] == 65 && r.pipe.data[1] == 66 && r.pipe.data[2] == 67
+        && empty.accepted && empty.pipe.length == 0
+        && !blocked.accepted && blocked.blocked && blocked.pipe.length == 1020;
+}
+
+fn check_reads() -> (result: bool) {
+    let msg: [byte; up_to 256] = [104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100];
+    let p: Pipe = transport.pipe_write(transport.pipe_new(),msg,msg.len).pipe;
+    let part: ReadOut = transport.pipe_read(p,5);
+    let all: ReadOut = transport.pipe_read(p,100);
+    let empty: ReadOut = transport.pipe_read(transport.pipe_new(),10);
+    let six: Pipe = transport.pipe_write(transport.pipe_new(),[97, 98, 99, 100, 101, 102],6).pipe;
+    let consumed: Pipe = Pipe { ..six, read_pos: 2 };
+    iterate i over msg carrying ok: bool = true {
+        next ok = ok && all.data[i] == msg[i] && (i >= 5 || part.data[i] == msg[i]);
+    }
+    return ok && part.kind == 0 && part.length == 5 && part.pipe.read_pos == 5
+        && all.kind == 0 && all.length == 11 && empty.kind == 1 && empty.length == 0
+        && transport.pipe_available(consumed) == 4 && transport.pipe_free(six) == 1018;
+}
+
+fn check_threading() -> (result: bool) {
+    let w: WriteOut = transport.pipe_write(transport.pipe_new(),[104, 105, 33],3);
+    let a: ReadOut = transport.pipe_read(w.pipe,2);
+    let b: ReadOut = transport.pipe_read(a.pipe,10);
+    let c: ReadOut = transport.pipe_read(b.pipe,10);
+    return a.kind == 0 && a.length == 2 && a.data[0] == 104 && a.data[1] == 105
+        && b.kind == 0 && b.length == 1 && b.data[0] == 33 && c.kind == 1;
+}
+
+fn check_capacity_boundary() -> (result: bool) {
+    let near: Pipe = Pipe { data: [65;1024], length: 1022, read_pos: 1021 };
+    let write: WriteOut = transport.pipe_write(near,[66,67,68],2);
+    let read: ReadOut = transport.pipe_read(write.pipe,256);
+    return write.accepted && transport.pipe_free(write.pipe) == 0
+        && read.length == 3 && read.pipe.read_pos == 1024
+        && read.data[0] == 65 && read.data[1] == 66 && read.data[2] == 67
+        && read.data[3] == 0 && transport.pipe_available(read.pipe) == 0;
+}
+
+fn check_read_cap() -> (result: bool) {
+    let full: Pipe = Pipe { data: [97;1024], length: 1024, read_pos: 768 };
+    let none: ReadOut = transport.pipe_read(full,0);
+    let end: ReadOut = transport.pipe_read(full,1024);
+    return none.kind == 1 && none.pipe.read_pos == 768
+        && end.length == 256 && end.data[255] == 97 && end.pipe.read_pos == 1024;
+}
+
+fn check_invalid_cursors() -> (result: bool) {
+    let past: Pipe = Pipe { data: [0;1024], length: 5, read_pos: 6 };
+    let huge: Pipe = Pipe { data: [0;1024], length: 18446744073709551615, read_pos: 0 };
+    return transport.pipe_available(past) == 0 && transport.pipe_read(past,1).kind == 1
+        && transport.pipe_free(huge) == 0 && transport.pipe_write(huge,[1],1).blocked
+        && transport.pipe_read(huge,1).kind == 1;
+}

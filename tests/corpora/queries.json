@@ -1,0 +1,246 @@
+{
+ "schema_version": "0.2",
+ "name": "queries",
+ "cases": [
+  {
+   "id": "check_percent",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_percent"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parsed_query",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_parsed_query"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lookup_a",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_lookup_a"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lookup_b",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_lookup_b"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lookup_flag",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_lookup_flag"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lookup_e",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_lookup_e"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lookup_x",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_lookup_x"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lookup_missing",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_lookup_missing"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lookup_a1",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_lookup_a1"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lookup_ab",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_lookup_ab"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lookup_empty_key",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_lookup_empty_key"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_empty_query",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.queries.v1",
+     "function": "check_empty_query"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

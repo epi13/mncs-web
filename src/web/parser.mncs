@@ -912,12 +912,12 @@ fn build_chunk(
     n: u64
 ) -> (result: [byte; 256]) {
     let carrier: [byte; 256] = [0; 256];
-    iterate j over carrier carrying acc: [byte; 256] = carrier {
-        let live: bool = j < n;
-        let slot: u64 = select(live && cstart +% j < hlen, cstart +% j, 0);
-        next acc = replace(acc, j, select(live, buf[slot], 0));
-    }
-    return acc;
+    // fold_feed bounds n by both the chunk capacity and the live suffix.
+    // Do not allocate a fresh 256-byte value for each inactive lane.
+    if cstart >= hlen || cstart >= buf.len { return carrier; }
+    let available: u64 = select(hlen <= buf.len, hlen, buf.len) - cstart;
+    let take: u64 = clamp_take(n, available);
+    return copy_span(carrier,0,buf,cstart,take);
 }
 
 // Flat equivalent of parser_feed for corpus drivers that thread the

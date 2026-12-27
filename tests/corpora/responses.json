@@ -1,0 +1,806 @@
+{
+ "schema_version": "0.2",
+ "name": "responses",
+ "cases": [
+  {
+   "id": "check_status_100",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_100"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_200",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_200"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_201",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_201"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_204",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_204"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_301",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_301"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_400",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_400"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_404",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_404"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_405",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_405"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_411",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_411"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_413",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_413"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_414",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_414"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_418",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_418"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_431",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_431"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_500",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_500"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_501",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_501"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_505",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_505"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_99",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_99"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_status_600",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_status_600"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_None_",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_None_"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_BadMethod",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_BadMethod"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_BadTarget",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_BadTarget"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_BadVersion",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_BadVersion"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_BadStartLine",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_BadStartLine"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_BadHeader",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_BadHeader"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_BadName",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_BadName"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_BadSeparator",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_BadSeparator"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_BadContentLength",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_BadContentLength"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_TooLongStartLine",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_TooLongStartLine"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_TooLongHeader",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_TooLongHeader"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_TooManyHeaders",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_TooManyHeaders"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_HeadTooLarge",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_HeadTooLarge"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_BodyTooLarge",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_BodyTooLarge"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_BadStatus",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_BadStatus"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_Overflow",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_Overflow"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_error_UnsupportedTransfer",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_error_UnsupportedTransfer"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_unknown_error",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_unknown_error"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_defaults",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_defaults"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_tiny",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_tiny"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_clamp",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_clamp"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_capacities",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.responses.v1",
+     "function": "check_capacities"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -2,7 +2,7 @@
   "schema_version": "mncs.project-intent/1",
   "purpose": "Machine-native web application infrastructure for MNCS: concise HTTP/web-service development with explicit machine semantics, typed effects, deterministic behavior, and inspectable execution.",
   "entry": [
-    "bash scripts/run_suite.sh"
+    "env MNCS_LIBRARY_PATH=src:../mncs-stdlib/library ../mncs-language/target/release/mncs experiment run tests/native/smoke.mncs --backend mncs-research-bytecode --corpus tests/corpora/smoke.json --output-dir target/smoke/mncs-research-bytecode"
   ],
   "milestones": [
     {

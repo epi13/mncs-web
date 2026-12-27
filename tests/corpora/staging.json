@@ -1,0 +1,46 @@
+{
+ "schema_version": "0.2",
+ "name": "staging",
+ "cases": [
+  {
+   "id": "check_control",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.staging.v1",
+     "function": "check_control"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_thirteen_chunks",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.staging.v1",
+     "function": "check_thirteen_chunks"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

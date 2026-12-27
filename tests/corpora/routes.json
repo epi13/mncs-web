@@ -1,0 +1,366 @@
+{
+ "schema_version": "0.2",
+ "name": "routes",
+ "cases": [
+  {
+   "id": "check_health",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_health"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_users",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_users"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_user",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_user"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_items",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_items"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_version",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_version"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_miss",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_miss"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_miss",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_method_miss"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_del_user",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_del_user"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_empty_param",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_empty_param"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_slash_param",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_slash_param"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_prefix_attack",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_prefix_attack"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_case",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_case"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_post_users",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_post_users"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_custom_exact_first",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_custom_exact_first"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_custom_any_fallback",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_custom_any_fallback"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_custom_param",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_custom_param"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_custom_param_method",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_custom_param_method"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_custom_miss",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.routes.v1",
+     "function": "check_custom_miss"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

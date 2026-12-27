@@ -1,0 +1,566 @@
+{
+ "schema_version": "0.2",
+ "name": "fields",
+ "cases": [
+  {
+   "id": "check_uri_root",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_root"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_uri_path",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_path"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_uri_query",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_query"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_uri_empty_q",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_empty_q"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_uri_star",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_star"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_uri_empty",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_empty"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_uri_noroot",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_noroot"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_uri_space",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_space"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_uri_ctl",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_ctl"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_uri_absolute",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_absolute"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_uri_embedded_scheme",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_uri_embedded_scheme"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_header_ok",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_header_ok"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_header_empty",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_header_empty"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_header_space",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_header_space"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_header_colon",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_header_colon"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_header_ctl",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_header_ctl"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_digits_zero",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_digits_zero"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_digits_small",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_digits_small"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_digits_mid",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_digits_mid"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_digits_max",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_digits_max"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_digits_over",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_digits_over"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_digits_empty",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_digits_empty"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_digits_alpha",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_digits_alpha"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_digits_space",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_digits_space"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_digits_eleven",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_digits_eleven"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_digits_leadzero",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_digits_leadzero"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_header_tags",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_header_tags"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_header_block",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.fields.v1",
+     "function": "check_header_block"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

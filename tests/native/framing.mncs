@@ -1,0 +1,108 @@
+mncs 0.19;
+module web.checks.framing.v1;
+
+use web.parser.v1 as parser;
+
+fn span(buf: [byte; up_to 1024], start: u64, size: u64, expected: [byte; up_to 1024]) -> (result: bool) {
+    if size != expected.len || start > buf.len { return false; }
+    if size > buf.len - start { return false; }
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && buf[start+i] == expected[i];
+    }
+    return ok;
+}
+
+fn check_resp_min() -> (result: bool) {
+    // b'HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK'
+    let raw: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 50, 48, 48, 32, 79, 75, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 50, 13, 10, 13, 10, 79, 75];
+    let p: ParseOut = parser.parse_response(raw,raw.len,512,512,32,1024,1024);
+    return p.kind == 0 && p.is_response && p.consumed == raw.len
+        && p.response.status == 200
+        && span(raw,p.response.reason_start,p.response.reason_len,[79, 75])
+        && span(raw,p.response.body_start,p.response.body_len,[79, 75]);
+}
+
+fn check_resp_404() -> (result: bool) {
+    // b'HTTP/1.0 404 Not Found\r\n\r\n'
+    let raw: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 48, 32, 52, 48, 52, 32, 78, 111, 116, 32, 70, 111, 117, 110, 100, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_response(raw,raw.len,512,512,32,1024,1024);
+    return p.kind == 0 && p.is_response && p.consumed == raw.len
+        && p.response.status == 404
+        && span(raw,p.response.reason_start,p.response.reason_len,[78, 111, 116, 32, 70, 111, 117, 110, 100])
+        && span(raw,p.response.body_start,p.response.body_len,[]);
+}
+
+fn check_resp_empty_reason() -> (result: bool) {
+    // b'HTTP/1.1 200\r\n\r\n'
+    let raw: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 50, 48, 48, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_response(raw,raw.len,512,512,32,1024,1024);
+    return p.kind == 0 && p.is_response && p.consumed == raw.len
+        && p.response.status == 200
+        && span(raw,p.response.reason_start,p.response.reason_len,[])
+        && span(raw,p.response.body_start,p.response.body_len,[]);
+}
+
+fn check_resp_badcode() -> (result: bool) {
+    // b'HTTP/1.1 99 X\r\n\r\n'
+    let raw: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 57, 57, 32, 88, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_response(raw,raw.len,512,512,32,1024,1024);
+    return p.kind == 2 && p.error == 14;
+}
+
+fn check_resp_code600() -> (result: bool) {
+    // b'HTTP/1.1 600 X\r\n\r\n'
+    let raw: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 54, 48, 48, 32, 88, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_response(raw,raw.len,512,512,32,1024,1024);
+    return p.kind == 2 && p.error == 14;
+}
+
+fn check_resp_nocode() -> (result: bool) {
+    // b'HTTP/1.1 OK\r\n\r\n'
+    let raw: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 79, 75, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_response(raw,raw.len,512,512,32,1024,1024);
+    return p.kind == 2 && p.error == 14;
+}
+
+fn check_resp_badver() -> (result: bool) {
+    // b'HTTP/2.0 200 OK\r\n\r\n'
+    let raw: [byte; up_to 1024] = [72, 84, 84, 80, 47, 50, 46, 48, 32, 50, 48, 48, 32, 79, 75, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_response(raw,raw.len,512,512,32,1024,1024);
+    return p.kind == 2 && p.error == 3;
+}
+
+fn check_direction() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nHost: example.com\r\n\r\n'
+    let req: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 13, 10, 13, 10];
+    // b'HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK'
+    let resp: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 50, 48, 48, 32, 79, 75, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 50, 13, 10, 13, 10, 79, 75];
+    return parser.parse_response(req,req.len,512,512,32,1024,1024).error == 3
+        && parser.parse_default(resp,resp.len).error == 1;
+}
+
+fn check_pipeline() -> (result: bool) {
+    // b'POST /items HTTP/1.1\r\nContent-Length: 5\r\n\r\nhelloGET /second HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 105, 116, 101, 109, 115, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 53, 13, 10, 13, 10, 104, 101, 108, 108, 111, 71, 69, 84, 32, 47, 115, 101, 99, 111, 110, 100, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 0 && p.consumed == 48 && span(raw,p.head.body_start,p.head.body_len,[104, 101, 108, 108, 111]);
+}
+
+fn check_unfinished_0() -> (result: bool) {
+    // b'POST /items HTTP/1.1\r\nContent-Length: 5\r\n\r\nhel'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 105, 116, 101, 109, 115, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 53, 13, 10, 13, 10, 104, 101, 108];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 1 && p.consumed == 0;
+}
+
+fn check_unfinished_1() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 1 && p.consumed == 0;
+}
+
+fn check_unfinished_2() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nHost: h\r'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 1 && p.consumed == 0;
+}

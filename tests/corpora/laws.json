@@ -1,0 +1,446 @@
+{
+ "schema_version": "0.2",
+ "name": "laws",
+ "cases": [
+  {
+   "id": "check_request_0",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_0"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_1",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_1"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_2",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_2"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_3",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_3"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_4",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_4"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_5",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_5"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_6",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_6"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_7",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_7"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_8",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_8"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_9",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_9"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_10",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_10"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_11",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_11"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_12",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_12"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_request_13",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_request_13"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_response_0",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_response_0"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_response_1",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_response_1"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_response_2",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_response_2"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_response_3",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_response_3"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_response_4",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_response_4"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_response_5",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_response_5"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_response_6",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_response_6"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_response_7",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.laws.v1",
+     "function": "check_response_7"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+mncs 0.19;
+module web.checks.routes.v1;
+
+use web.router.v1 as router;
+
+fn span(buf: [byte; up_to 1024], start: u64, size: u64, expected: [byte; up_to 1024]) -> (result: bool) {
+    if size != expected.len || start > buf.len { return false; }
+    if size > buf.len - start { return false; }
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && buf[start+i] == expected[i];
+    }
+    return ok;
+}
+
+fn check_health() -> (result: bool) {
+    // b'GET /health'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 104, 101, 97, 108, 116, 104];
+    let hit: RouteOut = router.match_default(raw,raw.len,0,4,7);
+    return hit.found == true && hit.path_exists == true
+        && hit.handler == 0 && hit.has_param == false;
+}
+
+fn check_users() -> (result: bool) {
+    // b'GET /users'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 117, 115, 101, 114, 115];
+    let hit: RouteOut = router.match_default(raw,raw.len,0,4,6);
+    return hit.found == true && hit.path_exists == true
+        && hit.handler == 1 && hit.has_param == false;
+}
+
+fn check_user() -> (result: bool) {
+    // b'GET /users/42'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 117, 115, 101, 114, 115, 47, 52, 50];
+    let hit: RouteOut = router.match_default(raw,raw.len,0,4,9);
+    return hit.found == true && hit.path_exists == true
+        && hit.handler == 2 && hit.has_param == true
+        && span(raw,hit.param_start,hit.param_len,[52, 50]);
+}
+
+fn check_items() -> (result: bool) {
+    // b'POST /items'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 105, 116, 101, 109, 115];
+    let hit: RouteOut = router.match_default(raw,raw.len,1,5,6);
+    return hit.found == true && hit.path_exists == true
+        && hit.handler == 3 && hit.has_param == false;
+}
+
+fn check_version() -> (result: bool) {
+    // b'GET /version'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 118, 101, 114, 115, 105, 111, 110];
+    let hit: RouteOut = router.match_default(raw,raw.len,0,4,8);
+    return hit.found == true && hit.path_exists == true
+        && hit.handler == 4 && hit.has_param == false;
+}
+
+fn check_miss() -> (result: bool) {
+    // b'GET /nope'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 110, 111, 112, 101];
+    let hit: RouteOut = router.match_default(raw,raw.len,0,4,5);
+    return hit.found == false && hit.path_exists == false;
+}
+
+fn check_method_miss() -> (result: bool) {
+    // b'POST /health'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 104, 101, 97, 108, 116, 104];
+    let hit: RouteOut = router.match_default(raw,raw.len,1,5,7);
+    return hit.found == false && hit.path_exists == true;
+}
+
+fn check_del_user() -> (result: bool) {
+    // b'DELETE /users/1'
+    let raw: [byte; up_to 1024] = [68, 69, 76, 69, 84, 69, 32, 47, 117, 115, 101, 114, 115, 47, 49];
+    let hit: RouteOut = router.match_default(raw,raw.len,3,7,8);
+    return hit.found == false && hit.path_exists == true;
+}
+
+fn check_empty_param() -> (result: bool) {
+    // b'GET /users/'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 117, 115, 101, 114, 115, 47];
+    let hit: RouteOut = router.match_default(raw,raw.len,0,4,7);
+    return hit.found == false && hit.path_exists == false;
+}
+
+fn check_slash_param() -> (result: bool) {
+    // b'GET /users/a/b'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 117, 115, 101, 114, 115, 47, 97, 47, 98];
+    let hit: RouteOut = router.match_default(raw,raw.len,0,4,10);
+    return hit.found == false && hit.path_exists == false;
+}
+
+fn check_prefix_attack() -> (result: bool) {
+    // b'GET /users2'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 117, 115, 101, 114, 115, 50];
+    let hit: RouteOut = router.match_default(raw,raw.len,0,4,7);
+    return hit.found == false && hit.path_exists == false;
+}
+
+fn check_case() -> (result: bool) {
+    // b'GET /HEALTH'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 72, 69, 65, 76, 84, 72];
+    let hit: RouteOut = router.match_default(raw,raw.len,0,4,7);
+    return hit.found == false && hit.path_exists == false;
+}
+
+fn check_post_users() -> (result: bool) {
+    // b'POST /users'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 117, 115, 101, 114, 115];
+    let hit: RouteOut = router.match_default(raw,raw.len,1,5,6);
+    return hit.found == false && hit.path_exists == true;
+}
+
+
+// First match wins. Method 10 is the wildcard.
+fn routes() -> (result: RouteTable) {
+    let blank: [byte;32] = [0;32];
+    let first: [byte; up_to 32] = [47, 97];
+    let second: [byte; up_to 32] = [47, 98, 47];
+    let a: [byte;32] = copy_span(blank,0,first,0,2);
+    let b: [byte;32] = copy_span(blank,0,second,0,3);
+    let t: TableOut = router.table_push(router.empty_table(),router.make_route(0,a,2,false,2,7));
+    let u: TableOut = router.table_push(t.table,router.make_route(10,a,2,false,2,8));
+    return router.table_push(u.table,router.make_route(0,b,3,true,3,9)).table;
+}
+
+fn check_custom_exact_first() -> (result: bool) {
+    // b'/a'
+    let raw: [byte; up_to 1024] = [47, 97];
+    let hit: RouteOut = router.route_match(routes(),raw,raw.len,0,0,raw.len);
+    return hit.found == true && hit.handler == 7;
+}
+
+fn check_custom_any_fallback() -> (result: bool) {
+    // b'/a'
+    let raw: [byte; up_to 1024] = [47, 97];
+    let hit: RouteOut = router.route_match(routes(),raw,raw.len,1,0,raw.len);
+    return hit.found == true && hit.handler == 8;
+}
+
+fn check_custom_param() -> (result: bool) {
+    // b'/b/xy'
+    let raw: [byte; up_to 1024] = [47, 98, 47, 120, 121];
+    let hit: RouteOut = router.route_match(routes(),raw,raw.len,0,0,raw.len);
+    return hit.found == true && hit.handler == 9 && span(raw,hit.param_start,hit.param_len,[120, 121]);
+}
+
+fn check_custom_param_method() -> (result: bool) {
+    // b'/b/xy'
+    let raw: [byte; up_to 1024] = [47, 98, 47, 120, 121];
+    let hit: RouteOut = router.route_match(routes(),raw,raw.len,1,0,raw.len);
+    return hit.found == false;
+}
+
+fn check_custom_miss() -> (result: bool) {
+    // b'/c'
+    let raw: [byte; up_to 1024] = [47, 99];
+    let hit: RouteOut = router.route_match(routes(),raw,raw.len,0,0,raw.len);
+    return hit.found == false;
+}

@@ -1,0 +1,306 @@
+{
+ "schema_version": "0.2",
+ "name": "service",
+ "cases": [
+  {
+   "id": "check_health",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_health"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_wire_health",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_wire_health"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_users",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_users"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_user",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_user"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_wire_user",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_wire_user"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_items",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_items"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_version",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_version"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_miss",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_miss"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_wire_miss",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_wire_miss"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_miss",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_method_miss"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_bad_version",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_bad_version"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_wire_bad_version",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_wire_bad_version"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_garbage",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_garbage"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_short",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_short"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_long_id",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.service.v1",
+     "function": "check_long_id"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

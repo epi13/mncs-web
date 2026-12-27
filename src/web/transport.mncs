@@ -1,4 +1,4 @@
-mncs 0.13;
+mncs 0.14;
 
 // web.transport — memory-backed byte pipes with backpressure as data.
 //
@@ -27,12 +27,14 @@ fn pipe_new() -> (result: Pipe) {
 }
 
 fn pipe_available(pipe: Pipe) -> (result: u64) {
-    return pipe.length -% pipe.read_pos;
+    if pipe.length > 1024 || pipe.read_pos > pipe.length { return 0; }
+    return pipe.length - pipe.read_pos;
 }
 
 fn pipe_free(pipe: Pipe) -> (result: u64) {
     let cap: u64 = 1024;
-    return cap -% pipe.length;
+    if pipe.length > cap || pipe.read_pos > pipe.length { return 0; }
+    return cap - pipe.length;
 }
 
 // All-or-nothing write: when the chunk does not fit, nothing is staged
@@ -50,15 +52,11 @@ fn pipe_write(
     if take == 0 {
         return WriteOut { pipe: pipe, accepted: true, blocked: false };
     }
-    if pipe.length +% take > 1024 {
+    if take > pipe_free(pipe) {
         return WriteOut { pipe: pipe, accepted: false, blocked: true };
     }
-    iterate j over chunk carrying acc: [byte; 1024] = pipe.data {
-        let live: bool = j < take;
-        let slot: u64 = select(live, pipe.length +% j, 0);
-        next acc = select(live, replace(acc, slot, chunk[j]), acc);
-    }
-    let grown: Pipe = Pipe { data: acc, length: pipe.length +% take, read_pos: pipe.read_pos };
+    let data: [byte;1024] = copy_span(pipe.data,pipe.length,chunk,0,take);
+    let grown: Pipe = Pipe { ..pipe, data: data, length: pipe.length + take };
     return WriteOut { pipe: grown, accepted: true, blocked: false };
 }
 
@@ -78,23 +76,14 @@ fn pipe_read(pipe: Pipe, max: u64) -> (result: ReadOut) {
     if n == 0 {
         return ReadOut { pipe: pipe, data: [0; 256], length: 0, kind: 1 };
     }
-    iterate k over pipe.data carrying acc: ReadAcc = ReadAcc { out: [0; 256], pipe: pipe } {
-        next acc = fold_read(acc, k, n);
-    }
+    // n fits the output and the unread span. Copy just that span,
+    // keeping the unused tail zero even on reads at the end of the pipe.
+    let empty: [byte;256] = [0;256];
+    let data: [byte;256] = copy_span(empty,0,pipe.data,pipe.read_pos,n);
     return ReadOut {
-        pipe: Pipe { data: acc.pipe.data, length: acc.pipe.length, read_pos: acc.pipe.read_pos +% n },
-        data: acc.out,
+        pipe: Pipe { ..pipe, read_pos: pipe.read_pos + n },
+        data: data,
         length: n,
         kind: 0
     };
-}
-
-record ReadAcc { out: [byte; 256], pipe: Pipe }
-
-fn fold_read(acc: ReadAcc, k: u64, n: u64) -> (result: ReadAcc) {
-    let live: bool = k >= acc.pipe.read_pos && k < acc.pipe.read_pos +% n;
-    let slot: u64 = select(live, k -% acc.pipe.read_pos, 0);
-    let src: [byte; 1024] = acc.pipe.data;
-    let grown: [byte; 256] = replace(acc.out, slot, src[k]);
-    return ReadAcc { out: select(live, grown, acc.out), pipe: acc.pipe };
 }

@@ -1,92 +1,56 @@
-# Tests
+# Web verification
 
-Every assertion executes real `mncs-language` programs through the
-reference CLI (`experiment run`). Python only transports byte views
-across the process boundary and decodes results; it never reimplements
-HTTP semantics. The one deliberate exception: hand-written expected
-wire bytes (RFC framing), which are an independent oracle by
-construction.
+The MNCS check modules execute the real library and compare its results
+with independently specified HTTP bytes, offsets and status codes.
+The Language experiment runner calls each entry point directly. Every
+case must return its expected value. A refusal, timeout or exhausted
+budget is a failure.
 
-## Layout
-
-- `web_exec.py` — harness: CLI transport, value constructors (`BYTES`,
-  `U64`, `U16`, `B`), result decoders (`vval`, `head_spans`,
-  `slice_span`), identity harvesting and record/finite synthesis
-  (`ensure_identities`, `REC`, `FIN`, `synth_*`), backend selection,
-  feed-budget scaling (`feed_budget`).
-- `test_harness.py` — harness unit tests, no CLI: `REC` canonical
-  field order (WEB-P-011) at every nesting level.
-- `test_types.py` — leaf units: method, version, status, URI, header
-  matchers/block ops, Content-Length digits, errors, limits.
-- `test_parser.py` — valid/incomplete/malformed/limit/response/cross
-  batteries plus pipelining prefix behavior.
-- `test_fragmentation.py` — prefix incompleteness, every-split
-  reassembly, chunk-size convergence (`feed_pattern`), staged
-  overflow, `Parser` record paths (settle/idempotence via synthesized
-  states).
-- `test_roundtrip.py` — in-language round-trip laws (request and
-  response) plus the chunked-framing negative.
-- `test_router.py` — default-table matching and synthesized custom
-  tables (priority, ANY-method, param rules).
-- `test_encoder.py` — byte-exact response wire output.
-- `test_query.py` — pair lookup, first-wins, pct validation, and a
-  parser→query span composition.
-- `test_app.py` — `serve_once` model verdicts and `serve_bytes` wire
-  output for every demo route and error mapping.
-- `test_transport.py` — pipe write/read/backpressure/accounting with
-  synthesized states, a true record-threading chain, and a
-  request→pipe→serve→pipe→response loopback.
-
-Batteries are generated in-process (no checked-in corpora): the
-fragmentation matrices are too large to check in sanely, and one
-mechanism (`call_many` batching) covers everything. Each test function
-makes exactly one CLI invocation per backend, so the suite stays
-linear in files, not cases. Measured wall time on
-`mncs-research-bytecode` (this host): leaf files ~1 min, parser +
-encoder + router + types + query 27 tests ~20 min, round-trip laws
-~9 min, fragmentation ~30 min, app + transport + examples + smoke
-~14 min. Single invocations range from ~5 s (leaf modules) to ~10 min
-(2M-step chunked feeds); the harness CLI timeout is 600 s. Step
-budgets per entry point are recorded in `benchmarks/README.md`.
-
-## Running
+Run from the Web root with a sibling Language release CLI and Stdlib.
+For example, to exercise all 252 staging and fragmentation cases, use
 
 ```bash
-# default: the two fast backends (no external toolchain)
-python3 -m pytest tests/ -q
-# full matrix where toolchains exist
-MNCS_BACKENDS=mncs-research-bytecode,mncs-portable-wasm-mvp,mncs-c11,mncs-llvm-ir,mncs-cranelift \
-  python3 -m pytest tests/ -q
-# one file / one backend while iterating
-MNCS_BACKENDS=mncs-research-bytecode python3 -m pytest tests/test_parser.py -q
+env MNCS_LIBRARY_PATH=src:../mncs-stdlib/library ../mncs-language/target/release/mncs experiment run tests/native/fragments.mncs --backend mncs-portable-wasm-mvp --corpus tests/corpora/fragments.json --output-dir target/fragments/mncs-portable-wasm-mvp
 ```
 
-`MNCS_BIN` and `MNCS_LANG_LIB` override the compiler binary and the
-language library path. `tests/target/identities.json` caches harvested
-type identities keyed by source hash (regenerated automatically).
+The exact argument vectors in `.mncs/project.json` cover 15 source
+studies and 20 experiments on each of five backends. Each backend
+runs the same 500 cases. Use the case ID in the JSON result to locate
+a failed entry or cut point. The application profile remains 0.14,
+and the test modules use Profile 0.19.
 
-## Backend chunk-coverage (WEB-P-012)
+| Experiment | What it checks |
+|---|---|
+| methods | HTTP methods, extensions, token bounds, predicates, spelling and versions |
+| responses | Status classes and reasons, error mappings and clamped limits |
+| fields | URI splits, header tags and validity, block capacity, first match and Content-Length |
+| requests | Parsed request fields, headers, bodies and exact consumption |
+| rejections | Malformed framing, conflicting lengths, transfer encoding and resource limits |
+| framing | Response codes and spans, direction errors, incomplete bodies and pipelining |
+| fragments | Every proper prefix, every minimal-message split, selected POST splits, parser state and overflow |
+| staging | Historical 5- and 13-live-chunk regression witnesses |
+| queries | First-wins lookup, empty keys, percent validation and lookup in a parsed target |
+| routes | Default routes, priority, wildcard, method mismatch and parameter spans |
+| encoding | Exact response bytes, 900-byte binary body, saturation and empty-body variants |
+| laws | Request and response round trips and the unsupported chunked case |
+| service | Handler selection, status, error, body and wire bytes |
+| pipes | Backpressure, partial and chained reads, full capacity and invalid cursors |
+| loopback | Request pipe to handler to response pipe with independent wire bytes |
+| smoke | Shared limits, parsed health request and exact response |
+| hello | Direct calls to the five example entry points |
+| records, declaration, nested | Same Host lookup with canonical, outer declaration and nested declaration ordering |
 
-`test_fragmentation.py` runs the full 1/5/64-byte chunk battery on
-bytecode and portable WASM. C11/LLVM/Cranelift run the within-ceiling
-subset; excluded sizes print a `SKIP ... (WEB-P-012)` line per test
-(visible with `-s`) and are tabulated here — reported, never silent.
+## Fragmentation coverage
 
-| message | size 1 (live) | size 5 (live) | size 64 (live) |
-|---|---|---|---|
-| min 37 B | bytecode + wasm (37) | bytecode + wasm (8) | all (1) |
-| post 57 B | bytecode + wasm (57) | bytecode + wasm (12) | all (1) |
-| multi 96 B | bytecode + wasm (96) | bytecode + wasm (20) | all (2) |
+The prefix and split matrices use numeric arguments. The messages
+reside once per entry point in the native module. Chunk checks compare
+every staged byte and the head summary against a one-shot parse.
 
-The 13-live-chunk reproducer in `repro/feed-chunk-trap.py` now returns
-on all five executable backends; the remaining ceiling is the larger
-arena cost of 37+ live chunks on C11/LLVM/Cranelift. Unknown backends
-fail closed in `allowed_chunk_sizes`.
+| Message | Proper prefixes | Split points | Chunk sizes |
+|---|---:|---|---|
+| Minimal GET | 37 | 1 through 36 | 1, 5, 64 |
+| POST with body | 57 | 1 through 56 in steps of four, plus 56 | 1, 5, 64 |
+| Multiple headers | 96 | Prefix and chunk checks only | 1, 5, 64 |
 
-## Backend policy
-
-PASS or honest-UNKNOWN both count as green for obligations, but every
-behavioral case must `returned` with the exact expected value on every
-backend under test. A backend that cannot run here (missing toolchain)
-is reported, not silently skipped: narrowing `MNCS_BACKENDS` is the
-explicit mechanism.
+The native compiler pressure history is in
+[WEB-P-012](../docs/LANGUAGE_PRESSURES.md#web-p-012--native-feed-staging).

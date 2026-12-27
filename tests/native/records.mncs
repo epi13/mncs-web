@@ -1,0 +1,13 @@
+mncs 0.19;
+module web.checks.records.v1;
+
+use web.headers.v1 as headers;
+
+// WEB-P-011. Keep the ABI boundary visible even though application
+// tests now construct nested records directly in the language.
+fn lookup(block: HeaderBlock) -> (result: bool) {
+    // Host: h1
+    let buf: [byte; up_to 1024] = [72,111,115,116,58,32,104,49];
+    let hit: GetOut = headers.header_get(block,buf,buf.len,1);
+    return hit.found && hit.value_start == 6 && hit.value_len == 2;
+}

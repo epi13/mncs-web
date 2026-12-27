@@ -1,0 +1,546 @@
+{
+ "schema_version": "0.2",
+ "name": "rejections",
+ "cases": [
+  {
+   "id": "check_split_method",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_split_method"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_empty_method",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_empty_method"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_ctl",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_method_ctl"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_bad_target_ctl",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_bad_target_ctl"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_absolute",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_absolute"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_bad_version",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_bad_version"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_short_version",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_short_version"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_version_sp",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_version_sp"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lf_only",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_lf_only"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_bare_cr",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_bare_cr"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_no_colon",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_no_colon"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_empty_name",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_empty_name"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_sp_before_colon",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_sp_before_colon"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_lead_space",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_lead_space"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_bad_cl_alpha",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_bad_cl_alpha"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_bad_cl_empty",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_bad_cl_empty"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_bad_cl_over",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_bad_cl_over"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_bad_cl_huge",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_bad_cl_huge"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_cl_conflict",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_cl_conflict"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_te_chunked",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_te_chunked"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_te_gzip",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_te_gzip"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_long_start",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_long_start"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_long_header",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_long_header"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_many_headers",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_many_headers"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_big_head",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_big_head"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_body_cap",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_body_cap"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_cl_huge_body",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.rejections.v1",
+     "function": "check_cl_huge_body"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

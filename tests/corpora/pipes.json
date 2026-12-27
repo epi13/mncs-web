@@ -1,0 +1,126 @@
+{
+ "schema_version": "0.2",
+ "name": "pipes",
+ "cases": [
+  {
+   "id": "check_writes",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.pipes.v1",
+     "function": "check_writes"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_reads",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.pipes.v1",
+     "function": "check_reads"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_threading",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.pipes.v1",
+     "function": "check_threading"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_capacity_boundary",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.pipes.v1",
+     "function": "check_capacity_boundary"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_read_cap",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.pipes.v1",
+     "function": "check_read_cap"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_invalid_cursors",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.pipes.v1",
+     "function": "check_invalid_cursors"
+    },
+    "arguments": [],
+    "step_budget": 200000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

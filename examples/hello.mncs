@@ -7,7 +7,7 @@ mncs 0.13;
 // `serve_bytes` a request, get response bytes back. No sockets, no
 // mocks, no framework: parse -> route -> handler -> encode.
 //
-// Executed by tests/test_examples.py on every backend.
+// Executed by tests/corpora/hello.json on every backend.
 module ex.hello.v1;
 
 use web.app as app;

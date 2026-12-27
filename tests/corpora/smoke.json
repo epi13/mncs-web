@@ -1,0 +1,26 @@
+{
+ "schema_version": "0.2",
+ "name": "smoke",
+ "cases": [
+  {
+   "id": "check_health",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.smoke.v1",
+     "function": "check_health"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

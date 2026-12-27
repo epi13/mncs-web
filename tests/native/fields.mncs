@@ -1,0 +1,171 @@
+mncs 0.19;
+module web.checks.fields.v1;
+
+use web.uri.v1 as uri;
+use web.headers.v1 as headers;
+use web.message.v1 as message;
+
+fn check_uri_root() -> (result: bool) {
+    let t: TargetOut = uri.split_target([47],0,1,1);
+    return t.valid == 0 && t.uri.path_start == 0 && t.uri.path_len == 1 && t.uri.has_query == false;
+}
+
+fn check_uri_path() -> (result: bool) {
+    let t: TargetOut = uri.split_target([47, 117, 115, 101, 114, 115, 47, 52, 50],0,9,9);
+    return t.valid == 0 && t.uri.path_start == 0 && t.uri.path_len == 9 && t.uri.has_query == false;
+}
+
+fn check_uri_query() -> (result: bool) {
+    let t: TargetOut = uri.split_target([47, 115, 63, 113, 61, 49, 38, 114, 61, 50],0,10,10);
+    return t.valid == 0 && t.uri.path_start == 0 && t.uri.path_len == 2 && t.uri.has_query == true
+        && t.uri.query_start == 3 && t.uri.query_len == 7;
+}
+
+fn check_uri_empty_q() -> (result: bool) {
+    let t: TargetOut = uri.split_target([47, 115, 63],0,3,3);
+    return t.valid == 0 && t.uri.path_start == 0 && t.uri.path_len == 2 && t.uri.has_query == true
+        && t.uri.query_start == 3 && t.uri.query_len == 0;
+}
+
+fn check_uri_star() -> (result: bool) {
+    let t: TargetOut = uri.split_target([42],0,1,1);
+    return t.valid == 0 && t.uri.path_start == 0 && t.uri.path_len == 1 && t.uri.has_query == false;
+}
+
+fn check_uri_empty() -> (result: bool) {
+    let t: TargetOut = uri.split_target([],0,0,0);
+    return t.valid == 1;
+}
+
+fn check_uri_noroot() -> (result: bool) {
+    let t: TargetOut = uri.split_target([117, 115, 101, 114, 115],0,5,5);
+    return t.valid == 2;
+}
+
+fn check_uri_space() -> (result: bool) {
+    let t: TargetOut = uri.split_target([47, 97, 32, 98],0,4,4);
+    return t.valid == 3;
+}
+
+fn check_uri_ctl() -> (result: bool) {
+    let t: TargetOut = uri.split_target([47, 97, 127],0,3,3);
+    return t.valid == 3;
+}
+
+fn check_uri_absolute() -> (result: bool) {
+    let t: TargetOut = uri.split_target([104, 116, 116, 112, 58, 47, 47, 104, 47, 120],0,10,10);
+    return t.valid == 2;
+}
+
+fn check_uri_embedded_scheme() -> (result: bool) {
+    let t: TargetOut = uri.split_target([47, 97, 58, 47, 47, 101, 118, 105, 108],0,9,9);
+    return t.valid == 4;
+}
+
+fn check_header_ok() -> (result: bool) {
+    return headers.name_valid([88, 45, 67, 117, 115, 116, 111, 109, 45, 49],0,10,10) == true;
+}
+
+fn check_header_empty() -> (result: bool) {
+    return headers.name_valid([],0,0,0) == false;
+}
+
+fn check_header_space() -> (result: bool) {
+    return headers.name_valid([66, 97, 100, 32, 78, 97, 109, 101],0,8,8) == false;
+}
+
+fn check_header_colon() -> (result: bool) {
+    return headers.name_valid([97, 58, 98],0,3,3) == false;
+}
+
+fn check_header_ctl() -> (result: bool) {
+    return headers.name_valid([97, 1, 98],0,3,3) == false;
+}
+
+fn check_digits_zero() -> (result: bool) {
+    let d: DigOut = message.parse_digits([48],0,1,1);
+    return d.valid == true && d.value == 0;
+}
+
+fn check_digits_small() -> (result: bool) {
+    let d: DigOut = message.parse_digits([53],0,1,1);
+    return d.valid == true && d.value == 5;
+}
+
+fn check_digits_mid() -> (result: bool) {
+    let d: DigOut = message.parse_digits([49, 48, 50, 52],0,4,4);
+    return d.valid == true && d.value == 1024;
+}
+
+fn check_digits_max() -> (result: bool) {
+    let d: DigOut = message.parse_digits([52, 50, 57, 52, 57, 54, 55, 50, 57, 53],0,10,10);
+    return d.valid == true && d.value == 4294967295;
+}
+
+fn check_digits_over() -> (result: bool) {
+    let d: DigOut = message.parse_digits([52, 50, 57, 52, 57, 54, 55, 50, 57, 54],0,10,10);
+    return d.valid == false;
+}
+
+fn check_digits_empty() -> (result: bool) {
+    let d: DigOut = message.parse_digits([],0,0,0);
+    return d.valid == false;
+}
+
+fn check_digits_alpha() -> (result: bool) {
+    let d: DigOut = message.parse_digits([49, 50, 97],0,3,3);
+    return d.valid == false;
+}
+
+fn check_digits_space() -> (result: bool) {
+    let d: DigOut = message.parse_digits([32, 53],0,2,2);
+    return d.valid == false;
+}
+
+fn check_digits_eleven() -> (result: bool) {
+    let d: DigOut = message.parse_digits([48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 49],0,11,11);
+    return d.valid == false;
+}
+
+fn check_digits_leadzero() -> (result: bool) {
+    let d: DigOut = message.parse_digits([48, 48, 55],0,3,3);
+    return d.valid == true && d.value == 7;
+}
+
+
+// The two separator bytes between Content-Length and Host are deliberate.
+fn check_header_tags() -> (result: bool) {
+    let buf: [byte; up_to 1024] = [67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 88, 45, 72, 111, 115, 116, 67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101, 67, 111, 110, 110, 101, 99, 116, 105, 111, 110, 84, 114, 97, 110, 115, 102, 101, 114, 45, 69, 110, 99, 111, 100, 105, 110, 103];
+    let starts: [u64;5] = [0,16,20,32,42];
+    let sizes: [u64;5] = [14,4,12,10,17];
+    iterate i up_to 25 carrying ok: bool = true {
+        let j: u64 = i / 5;
+        let tag: u64 = i % 5;
+        let hit: bool = headers.name_is(buf,starts[j],sizes[j],buf.len,tag);
+        next ok = ok && hit == (j == tag);
+    }
+    return ok && !headers.name_is([72, 111, 115, 116],0,4,4,9)
+        && headers.name_is([99, 79, 110, 84, 101, 78, 116, 45, 76, 101, 78, 103, 84, 104],0,14,14,0);
+}
+
+fn check_header_block() -> (result: bool) {
+    let buf: [byte; up_to 1024] = [72, 111, 115, 116, 58, 32, 104, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 53, 13, 10, 72, 79, 83, 84, 58, 32, 104, 50];
+    let first: PushOut = headers.block_push(headers.empty_block(),headers.make_header(0,4,6,2));
+    let second: PushOut = headers.block_push(first.block,headers.make_header(10,14,26,1));
+    let third: PushOut = headers.block_push(second.block,headers.make_header(29,4,35,2));
+    let full: HeaderBlock = HeaderBlock { count: 32, headers: [headers.make_header(0,1,2,1);32] };
+    let host: GetOut = headers.header_get(third.block,buf,buf.len,1);
+    let size: GetOut = headers.header_get(third.block,buf,buf.len,0);
+    let cl: CLOut = message.content_length_of(third.block,buf,buf.len);
+    let none: CLOut = message.content_length_of(first.block,buf,buf.len);
+    let bad: PushOut = headers.block_push(headers.empty_block(),headers.make_header(10,14,6,2));
+    let malformed: CLOut = message.content_length_of(bad.block,buf,buf.len);
+    return first.accepted && first.block.count == 1 && second.accepted && third.accepted
+        && !headers.block_push(full,headers.blank_header()).accepted
+        && host.found && host.value_start == 6 && host.value_len == 2
+        && size.found && size.value_start == 26 && size.value_len == 1
+        && !headers.header_get(third.block,buf,buf.len,3).found
+        && cl.valid && cl.found && cl.length == 5
+        && none.valid && !none.found && none.length == 0
+        && malformed.found && !malformed.valid;
+}

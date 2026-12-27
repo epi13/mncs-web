@@ -1,0 +1,193 @@
+mncs 0.19;
+module web.checks.rejections.v1;
+
+use web.parser.v1 as parser;
+
+fn check_split_method() -> (result: bool) {
+    // b'GE T / HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 32, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 3 && p.consumed == 0;
+}
+
+fn check_empty_method() -> (result: bool) {
+    // b' / HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 4 && p.consumed == 0;
+}
+
+fn check_method_ctl() -> (result: bool) {
+    // b'G\x01T / HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 1, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 1 && p.consumed == 0;
+}
+
+fn check_bad_target_ctl() -> (result: bool) {
+    // b'GET /\x01 HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 1, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 2 && p.consumed == 0;
+}
+
+fn check_absolute() -> (result: bool) {
+    // b'GET http://h/x HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 104, 116, 116, 112, 58, 47, 47, 104, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 2 && p.consumed == 0;
+}
+
+fn check_bad_version() -> (result: bool) {
+    // b'GET / HTTP/2.0\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 50, 46, 48, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 3 && p.consumed == 0;
+}
+
+fn check_short_version() -> (result: bool) {
+    // b'GET / HTTP/1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 3 && p.consumed == 0;
+}
+
+fn check_version_sp() -> (result: bool) {
+    // b'GET / HTTP/1.1 \r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 32, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 3 && p.consumed == 0;
+}
+
+fn check_lf_only() -> (result: bool) {
+    // b'GET / HTTP/1.1\n\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 10, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 4 && p.consumed == 0;
+}
+
+fn check_bare_cr() -> (result: bool) {
+    // b'GET / HTTP/1.1\rX'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 88];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 5 && p.consumed == 0;
+}
+
+fn check_no_colon() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nNoColon\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 78, 111, 67, 111, 108, 111, 110, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 7 && p.consumed == 0;
+}
+
+fn check_empty_name() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\n: v\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 58, 32, 118, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 6 && p.consumed == 0;
+}
+
+fn check_sp_before_colon() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nN : v\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 78, 32, 58, 32, 118, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 6 && p.consumed == 0;
+}
+
+fn check_lead_space() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\n v: x\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 32, 118, 58, 32, 120, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 5 && p.consumed == 0;
+}
+
+fn check_bad_cl_alpha() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length: abc\r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 97, 98, 99, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 8 && p.consumed == 0;
+}
+
+fn check_bad_cl_empty() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length:\r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 8 && p.consumed == 0;
+}
+
+fn check_bad_cl_over() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length: 4294967296\r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 52, 50, 57, 52, 57, 54, 55, 50, 57, 54, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 8 && p.consumed == 0;
+}
+
+fn check_bad_cl_huge() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length: 99999999999\r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 8 && p.consumed == 0;
+}
+
+fn check_cl_conflict() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length: 5\r\nContent-Length: 6\r\n\r\nhello!'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 53, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 54, 13, 10, 13, 10, 104, 101, 108, 108, 111, 33];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 8 && p.consumed == 0;
+}
+
+fn check_te_chunked() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 84, 114, 97, 110, 115, 102, 101, 114, 45, 69, 110, 99, 111, 100, 105, 110, 103, 58, 32, 99, 104, 117, 110, 107, 101, 100, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 16 && p.consumed == 0;
+}
+
+fn check_te_gzip() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nTransfer-Encoding: gzip\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 84, 114, 97, 110, 115, 102, 101, 114, 45, 69, 110, 99, 111, 100, 105, 110, 103, 58, 32, 103, 122, 105, 112, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    return p.kind == 2 && p.error == 16 && p.consumed == 0;
+}
+
+fn check_long_start() -> (result: bool) {
+    // b'GET /aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_request(raw,raw.len,16,16,2,32,8);
+    return p.kind == 2 && p.error == 9;
+}
+
+fn check_long_header() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nX: bbbbbbbbbbbbbbbbbbbb\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 88, 58, 32, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 98, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_request(raw,raw.len,16,16,2,32,8);
+    return p.kind == 2 && p.error == 10;
+}
+
+fn check_many_headers() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nA: 1\r\nB: 2\r\nC: 3\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 65, 58, 32, 49, 13, 10, 66, 58, 32, 50, 13, 10, 67, 58, 32, 51, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_request(raw,raw.len,16,16,2,32,8);
+    return p.kind == 2 && p.error == 11;
+}
+
+fn check_big_head() -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nA: b\r\nC: d\r\nE: f\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 65, 58, 32, 98, 13, 10, 67, 58, 32, 100, 13, 10, 69, 58, 32, 102, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_request(raw,raw.len,512,512,32,32,1024);
+    return p.kind == 2 && p.error == 12;
+}
+
+fn check_body_cap() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length: 9\r\n\r\n123456789'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 57, 13, 10, 13, 10, 49, 50, 51, 52, 53, 54, 55, 56, 57];
+    let p: ParseOut = parser.parse_request(raw,raw.len,512,512,32,1024,8);
+    return p.kind == 2 && p.error == 13;
+}
+
+fn check_cl_huge_body() -> (result: bool) {
+    // b'POST /x HTTP/1.1\r\nContent-Length: 2000\r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 120, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 50, 48, 48, 48, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_request(raw,raw.len,512,512,32,1024,1024);
+    return p.kind == 2 && p.error == 13;
+}

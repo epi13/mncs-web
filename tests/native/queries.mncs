@@ -1,0 +1,90 @@
+mncs 0.19;
+module web.checks.queries.v1;
+
+use web.parser.v1 as parser;
+use web.query.v1 as query;
+
+fn span(buf: [byte; up_to 1024], start: u64, size: u64, expected: [byte; up_to 1024]) -> (result: bool) {
+    if size != expected.len || start > buf.len { return false; }
+    if size > buf.len - start { return false; }
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && buf[start+i] == expected[i];
+    }
+    return ok;
+}
+
+fn check_percent() -> (result: bool) {
+    let buf: [byte; up_to 1024] = [122, 122, 122, 97, 61, 37, 50, 48, 38, 98, 61, 37, 50, 71];
+    return query.pairs_valid(buf,buf.len,3,6) && !query.pairs_valid(buf,buf.len,9,5)
+        && !query.pairs_valid([97, 61, 37],4,0,4) && !query.pairs_valid([97, 61, 37, 50],4,0,4)
+        && query.pairs_valid([],0,0,0) && query.pairs_valid([97, 43, 98, 61, 99],5,0,5);
+}
+
+fn check_parsed_query() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 115, 63, 113, 61, 77, 78, 67, 83, 38, 114, 61, 50, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    let p: ParseOut = parser.parse_default(raw,raw.len);
+    let start: u64 = p.head.target.query_start;
+    let size: u64 = p.head.target.query_len;
+    let r: PairOut = query.query_value(raw,raw.len,start,size,[114],1);
+    let q: PairOut = query.query_value(raw,raw.len,start,size,[113],1);
+    return p.kind == 0 && p.head.target.has_query && r.found && q.found
+        && span(raw,r.value_start,r.value_len,[50]) && span(raw,q.value_start,q.value_len,[77, 78, 67, 83]);
+}
+
+fn check_lookup_a() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [97, 61, 49, 38, 98, 61, 50, 38, 102, 108, 97, 103, 38, 101, 61, 38, 97, 61, 115, 101, 99, 111, 110, 100, 38, 120, 61, 121, 61, 122];
+    let hit: PairOut = query.query_value(raw,raw.len,0,raw.len,[97],1);
+    return hit.found && span(raw,hit.value_start,hit.value_len,[49]);
+}
+
+fn check_lookup_b() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [97, 61, 49, 38, 98, 61, 50, 38, 102, 108, 97, 103, 38, 101, 61, 38, 97, 61, 115, 101, 99, 111, 110, 100, 38, 120, 61, 121, 61, 122];
+    let hit: PairOut = query.query_value(raw,raw.len,0,raw.len,[98],1);
+    return hit.found && span(raw,hit.value_start,hit.value_len,[50]);
+}
+
+fn check_lookup_flag() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [97, 61, 49, 38, 98, 61, 50, 38, 102, 108, 97, 103, 38, 101, 61, 38, 97, 61, 115, 101, 99, 111, 110, 100, 38, 120, 61, 121, 61, 122];
+    let hit: PairOut = query.query_value(raw,raw.len,0,raw.len,[102, 108, 97, 103],4);
+    return hit.found && span(raw,hit.value_start,hit.value_len,[]);
+}
+
+fn check_lookup_e() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [97, 61, 49, 38, 98, 61, 50, 38, 102, 108, 97, 103, 38, 101, 61, 38, 97, 61, 115, 101, 99, 111, 110, 100, 38, 120, 61, 121, 61, 122];
+    let hit: PairOut = query.query_value(raw,raw.len,0,raw.len,[101],1);
+    return hit.found && span(raw,hit.value_start,hit.value_len,[]);
+}
+
+fn check_lookup_x() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [97, 61, 49, 38, 98, 61, 50, 38, 102, 108, 97, 103, 38, 101, 61, 38, 97, 61, 115, 101, 99, 111, 110, 100, 38, 120, 61, 121, 61, 122];
+    let hit: PairOut = query.query_value(raw,raw.len,0,raw.len,[120],1);
+    return hit.found && span(raw,hit.value_start,hit.value_len,[121, 61, 122]);
+}
+
+fn check_lookup_missing() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [97, 61, 49, 38, 98, 61, 50, 38, 102, 108, 97, 103, 38, 101, 61, 38, 97, 61, 115, 101, 99, 111, 110, 100, 38, 120, 61, 121, 61, 122];
+    let hit: PairOut = query.query_value(raw,raw.len,0,raw.len,[109, 105, 115, 115, 105, 110, 103],7);
+    return !hit.found;
+}
+
+fn check_lookup_a1() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [97, 61, 49, 38, 98, 61, 50, 38, 102, 108, 97, 103, 38, 101, 61, 38, 97, 61, 115, 101, 99, 111, 110, 100, 38, 120, 61, 121, 61, 122];
+    let hit: PairOut = query.query_value(raw,raw.len,0,raw.len,[97, 49],2);
+    return !hit.found;
+}
+
+fn check_lookup_ab() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [97, 61, 49, 38, 98, 61, 50, 38, 102, 108, 97, 103, 38, 101, 61, 38, 97, 61, 115, 101, 99, 111, 110, 100, 38, 120, 61, 121, 61, 122];
+    let hit: PairOut = query.query_value(raw,raw.len,0,raw.len,[97, 98],2);
+    return !hit.found;
+}
+
+fn check_lookup_empty_key() -> (result: bool) {
+    let raw: [byte; up_to 1024] = [97, 61, 49, 38, 98, 61, 50, 38, 102, 108, 97, 103, 38, 101, 61, 38, 97, 61, 115, 101, 99, 111, 110, 100, 38, 120, 61, 121, 61, 122];
+    let hit: PairOut = query.query_value(raw,raw.len,0,raw.len,[],0);
+    return !hit.found;
+}
+
+fn check_empty_query() -> (result: bool) {
+    return !query.query_value([],0,0,0,[97],1).found;
+}

@@ -1,0 +1,188 @@
+mncs 0.19;
+module web.checks.service.v1;
+
+use web.app.v1 as app;
+use web.encode.v1 as encode;
+
+fn matches(out: EncodeOut, expected: [byte; up_to 1024]) -> (result: bool) {
+    if out.truncated || out.length != expected.len { return false; }
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && out.data[i] == expected[i];
+    }
+    return ok;
+}
+
+fn check_health() -> (result: bool) {
+    // b'GET /health HTTP/1.1\r\nHost: h\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 104, 101, 97, 108, 116, 104, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 13, 10];
+    // b'{"status":"ok"}'
+    let expected: [byte; up_to 256] = [123, 34, 115, 116, 97, 116, 117, 115, 34, 58, 34, 111, 107, 34, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 200 && r.handler == 0
+        && r.content_type == 2 && r.error == 0;
+}
+
+fn check_wire_health() -> (result: bool) {
+    // b'GET /health HTTP/1.1\r\nHost: h\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 104, 101, 97, 108, 116, 104, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 13, 10];
+    // b'HTTP/1.1 200 OK\r\nContent-Length: 15\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{"status":"ok"}'
+    let expected: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 50, 48, 48, 32, 79, 75, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 49, 53, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101, 58, 32, 97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 106, 115, 111, 110, 13, 10, 67, 111, 110, 110, 101, 99, 116, 105, 111, 110, 58, 32, 99, 108, 111, 115, 101, 13, 10, 13, 10, 123, 34, 115, 116, 97, 116, 117, 115, 34, 58, 34, 111, 107, 34, 125];
+    return matches(app.serve_bytes(raw,raw.len,512,512,32,1024,1024),expected);
+}
+
+fn check_users() -> (result: bool) {
+    // b'GET /users HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 117, 115, 101, 114, 115, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    // b'{"users":[]}'
+    let expected: [byte; up_to 256] = [123, 34, 117, 115, 101, 114, 115, 34, 58, 91, 93, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 200 && r.handler == 1
+        && r.content_type == 2 && r.error == 0;
+}
+
+fn check_user() -> (result: bool) {
+    // b'GET /users/42 HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 117, 115, 101, 114, 115, 47, 52, 50, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    // b'{"id":"42"}'
+    let expected: [byte; up_to 256] = [123, 34, 105, 100, 34, 58, 34, 52, 50, 34, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 200 && r.handler == 2
+        && r.content_type == 2 && r.error == 0;
+}
+
+fn check_wire_user() -> (result: bool) {
+    // b'GET /users/42 HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 117, 115, 101, 114, 115, 47, 52, 50, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    // b'HTTP/1.1 200 OK\r\nContent-Length: 11\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{"id":"42"}'
+    let expected: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 50, 48, 48, 32, 79, 75, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 49, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101, 58, 32, 97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 106, 115, 111, 110, 13, 10, 67, 111, 110, 110, 101, 99, 116, 105, 111, 110, 58, 32, 99, 108, 111, 115, 101, 13, 10, 13, 10, 123, 34, 105, 100, 34, 58, 34, 52, 50, 34, 125];
+    return matches(app.serve_bytes(raw,raw.len,512,512,32,1024,1024),expected);
+}
+
+fn check_items() -> (result: bool) {
+    // b'POST /items HTTP/1.1\r\nContent-Length: 2\r\n\r\nhi'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 105, 116, 101, 109, 115, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 50, 13, 10, 13, 10, 104, 105];
+    // b'{"created":true}'
+    let expected: [byte; up_to 256] = [123, 34, 99, 114, 101, 97, 116, 101, 100, 34, 58, 116, 114, 117, 101, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 201 && r.handler == 3
+        && r.content_type == 2 && r.error == 0;
+}
+
+fn check_version() -> (result: bool) {
+    // b'GET /version HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 118, 101, 114, 115, 105, 111, 110, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    // b'{"web":"0.1.0"}'
+    let expected: [byte; up_to 256] = [123, 34, 119, 101, 98, 34, 58, 34, 48, 46, 49, 46, 48, 34, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 200 && r.handler == 4
+        && r.content_type == 2 && r.error == 0;
+}
+
+fn check_miss() -> (result: bool) {
+    // b'GET /nope HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 110, 111, 112, 101, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    // b'{"error":404}'
+    let expected: [byte; up_to 256] = [123, 34, 101, 114, 114, 111, 114, 34, 58, 52, 48, 52, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 404 && r.handler == 255
+        && r.content_type == 2 && r.error == 0;
+}
+
+fn check_wire_miss() -> (result: bool) {
+    // b'GET /nope HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 110, 111, 112, 101, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    // b'HTTP/1.1 404 Not Found\r\nContent-Length: 13\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{"error":404}'
+    let expected: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 52, 48, 52, 32, 78, 111, 116, 32, 70, 111, 117, 110, 100, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 49, 51, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101, 58, 32, 97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 106, 115, 111, 110, 13, 10, 67, 111, 110, 110, 101, 99, 116, 105, 111, 110, 58, 32, 99, 108, 111, 115, 101, 13, 10, 13, 10, 123, 34, 101, 114, 114, 111, 114, 34, 58, 52, 48, 52, 125];
+    return matches(app.serve_bytes(raw,raw.len,512,512,32,1024,1024),expected);
+}
+
+fn check_method_miss() -> (result: bool) {
+    // b'POST /health HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 104, 101, 97, 108, 116, 104, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    // b'{"error":405}'
+    let expected: [byte; up_to 256] = [123, 34, 101, 114, 114, 111, 114, 34, 58, 52, 48, 53, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 405 && r.handler == 255
+        && r.content_type == 2 && r.error == 0;
+}
+
+fn check_bad_version() -> (result: bool) {
+    // b'GET / HTTP/9.9\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 57, 46, 57, 13, 10, 13, 10];
+    // b'{"error":"request rejected"}'
+    let expected: [byte; up_to 256] = [123, 34, 101, 114, 114, 111, 114, 34, 58, 34, 114, 101, 113, 117, 101, 115, 116, 32, 114, 101, 106, 101, 99, 116, 101, 100, 34, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 505 && r.handler == 255
+        && r.content_type == 2 && r.error == 3;
+}
+
+fn check_wire_bad_version() -> (result: bool) {
+    // b'GET / HTTP/9.9\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 57, 46, 57, 13, 10, 13, 10];
+    // b'HTTP/1.1 505 HTTP Version Not Supported\r\nContent-Length: 28\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{"error":"request rejected"}'
+    let expected: [byte; up_to 1024] = [72, 84, 84, 80, 47, 49, 46, 49, 32, 53, 48, 53, 32, 72, 84, 84, 80, 32, 86, 101, 114, 115, 105, 111, 110, 32, 78, 111, 116, 32, 83, 117, 112, 112, 111, 114, 116, 101, 100, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 50, 56, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 84, 121, 112, 101, 58, 32, 97, 112, 112, 108, 105, 99, 97, 116, 105, 111, 110, 47, 106, 115, 111, 110, 13, 10, 67, 111, 110, 110, 101, 99, 116, 105, 111, 110, 58, 32, 99, 108, 111, 115, 101, 13, 10, 13, 10, 123, 34, 101, 114, 114, 111, 114, 34, 58, 34, 114, 101, 113, 117, 101, 115, 116, 32, 114, 101, 106, 101, 99, 116, 101, 100, 34, 125];
+    return matches(app.serve_bytes(raw,raw.len,512,512,32,1024,1024),expected);
+}
+
+fn check_garbage() -> (result: bool) {
+    // b'\x00\x01\x02'
+    let raw: [byte; up_to 1024] = [0, 1, 2];
+    // b'{"error":"request rejected"}'
+    let expected: [byte; up_to 256] = [123, 34, 101, 114, 114, 111, 114, 34, 58, 34, 114, 101, 113, 117, 101, 115, 116, 32, 114, 101, 106, 101, 99, 116, 101, 100, 34, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 400 && r.handler == 255
+        && r.content_type == 2 && r.error == 1;
+}
+
+fn check_short() -> (result: bool) {
+    // b'GET /'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47];
+    // b'{"error":"request rejected"}'
+    let expected: [byte; up_to 256] = [123, 34, 101, 114, 114, 111, 114, 34, 58, 34, 114, 101, 113, 117, 101, 115, 116, 32, 114, 101, 106, 101, 99, 116, 101, 100, 34, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 400 && r.handler == 255
+        && r.content_type == 2 && r.error == 98;
+}
+
+fn check_long_id() -> (result: bool) {
+    // b'GET /users/uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu HTTP/1.1\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 117, 115, 101, 114, 115, 47, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 13, 10];
+    // b'{"error":"request rejected"}'
+    let expected: [byte; up_to 256] = [123, 34, 101, 114, 114, 111, 114, 34, 58, 34, 114, 101, 113, 117, 101, 115, 116, 32, 114, 101, 106, 101, 99, 116, 101, 100, 34, 125];
+    let r: ServeOut = app.serve_once(raw,raw.len,512,512,32,1024,1024);
+    iterate i over expected carrying ok: bool = true {
+        next ok = ok && r.body[i] == expected[i];
+    }
+    return ok && r.body_len == expected.len && r.status == 414 && r.handler == 2
+        && r.content_type == 2 && r.error == 13;
+}

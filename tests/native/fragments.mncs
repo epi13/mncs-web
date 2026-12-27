@@ -1,0 +1,102 @@
+mncs 0.19;
+module web.checks.fragments.v1;
+
+use web.parser.v1 as parser;
+use web.message.v1 as message;
+
+fn same_head(a: RequestHead, b: RequestHead) -> (result: bool) {
+    return a.method == b.method && a.version == b.version
+        && a.target.path_start == b.target.path_start && a.target.path_len == b.target.path_len
+        && a.target.query_start == b.target.query_start && a.target.query_len == b.target.query_len
+        && a.target.has_query == b.target.has_query && a.headers.count == b.headers.count
+        && a.content_length == b.content_length && a.has_content_length == b.has_content_length
+        && a.body_start == b.body_start && a.body_len == b.body_len && a.head_len == b.head_len;
+}
+
+fn chunked(raw: [byte; up_to 1024], size: u64) -> (result: bool) {
+    let one: ParseOut = parser.parse_default(raw,raw.len);
+    let got: FeedState = parser.feed_pattern(raw,raw.len,size,512,512,32,1024,1024);
+    iterate i over raw carrying intact: bool = true {
+        next intact = intact && got.staged[i] == raw[i];
+    }
+    return one.kind == 0 && got.kind == 0 && intact && got.staged_len == raw.len && same_head(one.head,got.head);
+}
+
+fn split_at(raw: [byte; up_to 256], k: u64) -> (result: bool) {
+    let blank: [byte;1024] = [0;1024];
+    let buf: [byte;1024] = copy_span(blank,0,raw,0,raw.len);
+    let prefix: [byte;1024] = copy_span(blank,0,raw,0,k);
+    let one: ParseOut = parser.parse_default(buf[0..raw.len],raw.len);
+    let got: FeedState = parser.feed_flat(prefix,k,raw[k..raw.len],raw.len-k,512,512,32,1024,1024);
+    return one.kind == 0 && got.kind == 0 && got.consumed == raw.len && same_head(one.head,got.head);
+}
+
+fn check_overflow() -> (result: bool) {
+    let full: [byte;1024] = [65;1024];
+    let r: FeedState = parser.feed_flat(full,1024,[66],1,512,512,32,1024,1024);
+    return r.kind == 2 && r.error == 12;
+}
+
+fn check_parser_state() -> (result: bool) {
+    let fresh: Parser = parser.parser_new();
+    let done: Parser = Parser { ..fresh, settled: true };
+    let near: Parser = Parser { ..fresh, staged_len: 1020 };
+    let raw: [byte; up_to 256] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 13, 10, 13, 10];
+    let full: FeedOut = parser.parser_feed(fresh,raw,raw.len,512,512,32,1024,1024);
+    let again: FeedOut = parser.parser_feed(done,[71, 69, 84],3,512,512,32,1024,1024);
+    let excess: FeedOut = parser.parser_feed(near,[48, 49, 50, 51, 52, 53, 54, 55, 56, 57],10,512,512,32,1024,1024);
+    return !fresh.settled && fresh.staged_len == 0 && fresh.out.kind == 1
+        && full.out.kind == 0 && full.out.consumed == raw.len && full.parser.settled
+        && again.out.kind == 1 && excess.out.kind == 2 && excess.out.error == 12 && excess.parser.settled;
+}
+
+fn check_prefix_min(n: u64) -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nHost: example.com\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 13, 10, 13, 10];
+    let got: ParseOut = parser.parse_default(raw,n);
+    return got.kind == 1 && got.consumed == 0;
+}
+
+fn check_chunks_min(n: u64) -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nHost: example.com\r\n\r\n'
+    let raw: [byte; up_to 1024] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 13, 10, 13, 10];
+    return chunked(raw,n);
+}
+
+fn check_split_min(n: u64) -> (result: bool) {
+    // b'GET / HTTP/1.1\r\nHost: example.com\r\n\r\n'
+    let raw: [byte; up_to 256] = [71, 69, 84, 32, 47, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 13, 10, 13, 10];
+    return split_at(raw,n);
+}
+
+fn check_prefix_post(n: u64) -> (result: bool) {
+    // b'POST /items HTTP/1.1\r\nHost: h\r\nContent-Length: 5\r\n\r\nhello'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 105, 116, 101, 109, 115, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 53, 13, 10, 13, 10, 104, 101, 108, 108, 111];
+    let got: ParseOut = parser.parse_default(raw,n);
+    return got.kind == 1 && got.consumed == 0;
+}
+
+fn check_chunks_post(n: u64) -> (result: bool) {
+    // b'POST /items HTTP/1.1\r\nHost: h\r\nContent-Length: 5\r\n\r\nhello'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 105, 116, 101, 109, 115, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 53, 13, 10, 13, 10, 104, 101, 108, 108, 111];
+    return chunked(raw,n);
+}
+
+fn check_split_post(n: u64) -> (result: bool) {
+    // b'POST /items HTTP/1.1\r\nHost: h\r\nContent-Length: 5\r\n\r\nhello'
+    let raw: [byte; up_to 256] = [80, 79, 83, 84, 32, 47, 105, 116, 101, 109, 115, 32, 72, 84, 84, 80, 47, 49, 46, 49, 13, 10, 72, 111, 115, 116, 58, 32, 104, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 53, 13, 10, 13, 10, 104, 101, 108, 108, 111];
+    return split_at(raw,n);
+}
+
+fn check_prefix_multi(n: u64) -> (result: bool) {
+    // b'POST /s?a=1&b=2 HTTP/1.0\r\nHost: example.com\r\nX-Token: abc:def\r\nContent-Length: 11\r\n\r\nhello world'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 115, 63, 97, 61, 49, 38, 98, 61, 50, 32, 72, 84, 84, 80, 47, 49, 46, 48, 13, 10, 72, 111, 115, 116, 58, 32, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 13, 10, 88, 45, 84, 111, 107, 101, 110, 58, 32, 97, 98, 99, 58, 100, 101, 102, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 49, 49, 13, 10, 13, 10, 104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100];
+    let got: ParseOut = parser.parse_default(raw,n);
+    return got.kind == 1 && got.consumed == 0;
+}
+
+fn check_chunks_multi(n: u64) -> (result: bool) {
+    // b'POST /s?a=1&b=2 HTTP/1.0\r\nHost: example.com\r\nX-Token: abc:def\r\nContent-Length: 11\r\n\r\nhello world'
+    let raw: [byte; up_to 1024] = [80, 79, 83, 84, 32, 47, 115, 63, 97, 61, 49, 38, 98, 61, 50, 32, 72, 84, 84, 80, 47, 49, 46, 48, 13, 10, 72, 111, 115, 116, 58, 32, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109, 13, 10, 88, 45, 84, 111, 107, 101, 110, 58, 32, 97, 98, 99, 58, 100, 101, 102, 13, 10, 67, 111, 110, 116, 101, 110, 116, 45, 76, 101, 110, 103, 116, 104, 58, 32, 49, 49, 13, 10, 13, 10, 104, 101, 108, 108, 111, 32, 119, 111, 114, 108, 100];
+    return chunked(raw,n);
+}

@@ -6,7 +6,7 @@ testing so future optimization has something to beat. All figures are
 `experiment run` per-case `step_budget` values on
 `mncs-research-bytecode` that returned (not exhausted).
 
-## Current budgets (sufficient, not minimal)
+## Historical single-call budgets
 
 | Entry point | Budget | Notes |
 |---|---|---|
@@ -21,20 +21,22 @@ testing so future optimization has something to beat. All figures are
 | `serve_once` / `serve_bytes` | 200k | parse + route + encode |
 | pipe `write` / `read` | 50–100k | |
 
-## Known cost centers (see WEB-P-003, WEB-P-004)
+## Current native checks
 
-1. Every emitted/staged byte costs one `replace` over a 1024-byte
-   value (no bulk copy primitive).
-2. Every `iterate` pays its static capacity (1024/256/32), not the live
-   window; dead iterations still evaluate strict-`select` candidates.
-3. Re-scanning from the staging start on every feed is O(n²) in feed
-   count (accepted for v1; a cursor-retaining scan needs borrow
-   support the language does not have).
+The experiment budgets bound complete checks, which can include several
+library calls and a byte-by-byte comparison. Each request in the corpus
+records its own limit. The pipe checks run at 200,000 steps, the original
+transport budget. Combined parser and wire checks allow up to 10 million
+steps. These are ceilings, not latency measurements.
 
-## Future harness
+The old WebAssembly transport baseline exhausted 200,000 steps in
+`pipe_read` on accounting, chained reads and loopback. It scanned all
+1024 slots per read. The bounded span copy passed the original three
+tests without raising their budgets. The native tests additionally
+check invalid cursors, partial writes requested through a shorter
+chunk length, zero-length reads and the 256-byte read ceiling.
 
-When `mncs-language` exposes instruction/step accounting per backend
-(exact-cost obligations are currently UNKNOWN by design), add:
-allocation counts, copies per request, parser passes, header-lookup
-comparisons, and dispatch comparisons — all derivable from the corpus
-cases already in `tests/`.
+The parser's chunk builder now uses a bounded span copy as well.
+See [the pressure ledger](../docs/LANGUAGE_PRESSURES.md) for native
+arena observations. Keep run identities, backend and case step counts
+together when comparing results.

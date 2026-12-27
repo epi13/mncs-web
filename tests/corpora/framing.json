@@ -1,0 +1,246 @@
+{
+ "schema_version": "0.2",
+ "name": "framing",
+ "cases": [
+  {
+   "id": "check_resp_min",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_resp_min"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_resp_404",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_resp_404"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_resp_empty_reason",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_resp_empty_reason"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_resp_badcode",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_resp_badcode"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_resp_code600",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_resp_code600"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_resp_nocode",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_resp_nocode"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_resp_badver",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_resp_badver"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_direction",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_direction"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_pipeline",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_pipeline"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_unfinished_0",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_unfinished_0"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_unfinished_1",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_unfinished_1"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_unfinished_2",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.framing.v1",
+     "function": "check_unfinished_2"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}

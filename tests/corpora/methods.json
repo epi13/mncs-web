@@ -1,0 +1,746 @@
+{
+ "schema_version": "0.2",
+ "name": "methods",
+ "cases": [
+  {
+   "id": "check_parse_get",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_get"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_post",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_post"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_put",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_put"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_delete",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_delete"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_head",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_head"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_options",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_options"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_patch",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_patch"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_trace",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_trace"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_connect",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_connect"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_ext",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_ext"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_lower",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_lower"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_parse_empty",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_parse_empty"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_token_ok",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_token_ok"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_token_ext_ok",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_token_ext_ok"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_token_space",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_token_space"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_token_empty",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_token_empty"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_token_slash",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_token_slash"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_token_ctl",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_token_ctl"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_token_long",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_token_long"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_get",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_method_get"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_post",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_method_post"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_put",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_method_put"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_delete",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_method_delete"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_head",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_method_head"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_options",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_method_options"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_patch",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_method_patch"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_trace",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_method_trace"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_connect",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_method_connect"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_method_ext",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_method_ext"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_unknown_code",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_unknown_code"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_version_v11",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_version_v11"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_version_v10",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_version_v10"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_version_v20",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_version_v20"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_version_short",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_version_short"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_version_long",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_version_long"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_version_empty",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_version_empty"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "check_version_bad_minor",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "web.checks.methods.v1",
+     "function": "check_version_bad_minor"
+    },
+    "arguments": [],
+    "step_budget": 10000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "boolean": {
+      "value": true
+     }
+    }
+   ]
+  }
+ ]
+}
