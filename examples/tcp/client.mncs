@@ -1,0 +1,12 @@
+mncs 0.19;
+module web.example.client.v1;
+use mncs.std.application.v1 as app;
+
+// GET /health HTTP/1.1 followed by Host: h and an empty line.
+fn main(ctx: app.ApplicationContext) -> (result: app.ApplicationExit) {
+    let request: [byte; up_to 1024] = [
+        71,69,84,32,47,104,101,97,108,116,104,32,72,84,84,80,47,49,46,49,13,10,
+        72,111,115,116,58,32,104,13,10,13,10
+    ];
+    return app.ApplicationExit { exit_code: 0, stdout: request, stderr: [] };
+}

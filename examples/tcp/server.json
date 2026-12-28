@@ -1,0 +1,13 @@
+{
+  "schema_version": "mncs.native-application/1",
+  "application_identity": "web.example.server",
+  "source": "server.mncs",
+  "module": "web.example.server.v1",
+  "entry_function": "main",
+  "profile": "0.19",
+  "required_capabilities": [
+    "tcp_listen"
+  ],
+  "tcp_exchange": "tcp_listen",
+  "stdin_limit": 1024
+}

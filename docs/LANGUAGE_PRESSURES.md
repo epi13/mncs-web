@@ -20,7 +20,7 @@ Conventions:
 
 ## WEB-P-001 — No socket/network capability in the language
 
-- Status: open
+- Status: partially relieved by Unix Gen-10 application transport
 - Severity: blocker (for real networking; the rest of the stack proceeds
   without it)
 - Category: OS/runtime
@@ -44,12 +44,18 @@ Why this is a language/runtime issue: networking is a runtime/host
 capability, not something an application repo can soundly invent (effect
 model, authority, backend portability all belong to the language).
 
-Current workaround: `web.transport.v1` is a memory-backed `Pipe` with
+Gen-10 update: [the TCP example](../examples/tcp/README.md) uses separate
+application descriptors and endpoint grants to connect two MNCS processes.
+The server calls the production HTTP parser, router and encoder. The host
+owns one bounded connection. Source-level socket operations, persistent
+handles, incremental reads and backpressure remain open.
+
+Original workaround: `web.transport.v1` is a memory-backed `Pipe` with
 backpressure-as-data; all integration tests run through pipes and the
 `serve_bytes` boundary. Transport dependencies are isolated behind the
 Pipe shape so a future socket host can slot in.
 
-Cost of the workaround: no real network I/O is possible; the
+Original cost of the workaround: no real network I/O is possible; the
 client/server milestone stops at the process boundary; every framing
 decision must be re-validated once a real transport exists.
 
