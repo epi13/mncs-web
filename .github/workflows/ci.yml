@@ -1,0 +1,107 @@
+name: Native Web
+on:
+  push:
+    branches: [main, 'native/phase1-web-*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        backend: [mncs-research-bytecode, mncs-portable-wasm-mvp, mncs-c11, mncs-llvm-ir, mncs-cranelift]
+        include:
+          - os: windows-latest
+            backend: mncs-portable-wasm-mvp
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      MNCS_NATIVE_APPLICATION_CACHE_DIR: ${{ github.workspace }}/compiler-cache
+      BACKEND: ${{ matrix.backend }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: mncs-web
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: epi13/mncs-stdlib
+          ref: f04c01fb8b7729b1fd00b4419b462c411f2c4413
+          path: mncs-stdlib
+          sparse-checkout: library
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: epi13/mncs-language
+          ref: f06513c35583ab74258b360ca4a903d9b487f14f
+          path: bootstrap
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        if: runner.os == 'Windows'
+        with:
+          repository: epi13/mncs-compiler
+          ref: 9ccfdb1917e0ae05fdb7394cf05e5e25cd3d6bf4
+          path: compiler
+          sparse-checkout: bootstrap/gen10
+          persist-credentials: false
+      - name: Apply Compiler's Windows updates including drive-letter library resolution
+        if: runner.os == 'Windows'
+        working-directory: bootstrap
+        shell: bash
+        run: |
+          for patch in windows-publication owned-admission paged-observation application-stdin static-proofs native-call-files native-cache-lock inventory-closure test-receipt; do
+            git apply --cached "../compiler/bootstrap/gen10/$patch.patch"
+          done
+          git checkout-index -f -a
+      - name: Build Gen-10
+        working-directory: bootstrap
+        run: cargo build --locked --release -p mncs-cli
+      - name: Install LLVM tools
+        if: matrix.backend == 'mncs-llvm-ir'
+        run: sudo apt-get update && sudo apt-get install -y llvm clang
+      - name: Check source studies and exact case outcomes
+        shell: bash
+        working-directory: mncs-web
+        run: |
+          cli=../bootstrap/target/release/mncs
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            ln -s mncs ../bootstrap/target/release/mncs-gen10
+            export PATH="$PWD/../bootstrap/target/release:$PATH"
+            runner=()
+          else
+            runner=("$cli" run-launcher)
+          fi
+          mkdir -p target/receipts
+          tail -n +2 bin/mncs-web > target/routes.json
+          if "${runner[@]}" bin/mncs-web unknown; then exit 1; fi
+          if [[ "$BACKEND" == mncs-portable-wasm-mvp ]]; then
+            diff -u <(printf '%s\n' src/web/*.mncs | sort) <(jq -r '.routes[] | select(.prefix[0]=="source-study") | .prefix[1].relative | ltrimstr("../")' target/routes.json | tr -d '\r' | sort)
+            while read -r cmd name; do
+              "${runner[@]}" "$cmd" "$name" </dev/null | jq -e 'select(.compilation_status == "completed" or .compilation_status == "completed_with_unresolved_obligations") | {identity,compilation_status}' > "target/receipts/$name.json"
+            done < <(jq -r '.contracts.tests[].command.argv | select(length==2) | @tsv' .mncs/project.json | tr -d '\r')
+            test "$(ls target/receipts/source-*.json | wc -l)" -eq 15
+          fi
+          diff -u <(printf '%s\n' tests/corpora/*.json repro/*.json | sort) <(jq -r '.routes[] | select(.prefix[0]=="experiment") | .prefix[4].relative | ltrimstr("../")' target/routes.json | tr -d '\r' | sort)
+          while read -r cmd name flag backend output out; do
+            echo "$name on $backend"
+            test "$out" = "target/$name/$BACKEND"
+            corpus=$(jq -r --arg n "$name" '.routes[$n].prefix[4].relative | ltrimstr("../")' target/routes.json | tr -d '\r')
+            "${runner[@]}" "$cmd" "$name" "$flag" "$backend" "$output" "$out" </dev/null > /dev/null
+            jq -e --arg b "$BACKEND" --slurpfile oracle "$corpus" '
+              select(.backend.name == $b and (.status == "PASS" or .status == "UNKNOWN"))
+              | select((.cases | map(.case_id) | sort) == ($oracle[0].cases | map(.id) | sort))
+              | select((.cases | length)>0 and all(.cases[]; .status=="returned" and .status_met==true and .expectation_met==true))
+              | {identity,status,unresolved_reasons,cases:[.cases[]|{case_id,status,expectation_met,steps}]}' \
+              "$out/result.json" > "target/receipts/$name-$BACKEND.json"
+          done < <(jq -r --arg b "$BACKEND" '.contracts.tests[].command.argv | select(.[3]==$b) | @tsv' .mncs/project.json | tr -d '\r')
+          jq -se 'length == 20 and ([.[].cases[]] | length) == 500' target/receipts/*-"$BACKEND".json
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: web-${{ matrix.os }}-${{ matrix.backend }}
+          path: mncs-web/target/receipts/*.json
+          if-no-files-found: error

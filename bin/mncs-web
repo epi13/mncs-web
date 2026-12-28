@@ -1,0 +1,739 @@
+#!/usr/bin/env -S mncs-gen10 run-launcher
+{
+  "schema_version": "mncs.launcher/1",
+  "descriptor": "../applications/launcher.json",
+  "step_budget": 2000000,
+  "inspect_arguments": 1,
+  "routes": {
+    "source-app": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/app.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-encode": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/encode.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-error": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/error.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-headers": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/headers.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-limits": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/limits.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-message": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/message.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-method": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/method.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-parser": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/parser.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-query": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/query.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-roundtrip": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/roundtrip.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-router": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/router.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-status": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/status.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-transport": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/transport.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-uri": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/uri.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "source-version": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "source-study",
+        {
+          "relative": "../src/web/version.mncs"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "smoke": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/smoke.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/smoke.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "hello": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../examples/hello.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/hello.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "encoding": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/encoding.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/encoding.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "fields": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/fields.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/fields.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "fragments": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/fragments.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/fragments.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "framing": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/framing.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/framing.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "laws": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/laws.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/laws.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "loopback": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/loopback.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/loopback.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "methods": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/methods.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/methods.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "pipes": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/pipes.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/pipes.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "queries": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/queries.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/queries.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "records": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/records.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/records.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "declaration": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/records.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../repro/declaration.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "nested": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/records.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../repro/nested.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "rejections": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/rejections.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/rejections.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "requests": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/requests.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/requests.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "responses": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/responses.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/responses.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "routes": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/routes.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/routes.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "service": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/service.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/service.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    },
+    "staging": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/native/staging.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/staging.json"
+        }
+      ],
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src",
+            "override_env": "MNCS_WEB_SRC"
+          }
+        ]
+      }
+    }
+  }
+}

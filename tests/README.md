@@ -6,11 +6,11 @@ The Language experiment runner calls each entry point directly. Every
 case must return its expected value. A refusal, timeout or exhausted
 budget is a failure.
 
-Run from the Web root with a sibling Language release CLI and Stdlib.
+Run from the Web root with Gen-10 on PATH and a sibling Stdlib checkout.
 For example, to exercise all 252 staging and fragmentation cases, use
 
 ```bash
-env MNCS_LIBRARY_PATH=src:../mncs-stdlib/library ../mncs-language/target/release/mncs experiment run tests/native/fragments.mncs --backend mncs-portable-wasm-mvp --corpus tests/corpora/fragments.json --output-dir target/fragments/mncs-portable-wasm-mvp
+bin/mncs-web fragments --backend mncs-portable-wasm-mvp --output-dir target/fragments/mncs-portable-wasm-mvp
 ```
 
 The exact argument vectors in `.mncs/project.json` cover 15 source

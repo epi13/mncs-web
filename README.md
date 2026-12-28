@@ -6,7 +6,7 @@
 Machine-native web application infrastructure for MNCS: concise HTTP/web-service development with explicit machine semantics, typed effects, deterministic behavior, and inspectable execution.
 
 ```bash
-env MNCS_LIBRARY_PATH=src:../mncs-stdlib/library ../mncs-language/target/release/mncs experiment run tests/native/smoke.mncs --backend mncs-research-bytecode --corpus tests/corpora/smoke.json --output-dir target/smoke/mncs-research-bytecode
+bin/mncs-web smoke --backend mncs-research-bytecode --output-dir target/smoke/mncs-research-bytecode
 ```
 
 Declared capabilities (declarations do not establish execution health):
@@ -57,13 +57,22 @@ Implementation is written in `mncs-language`. Missing language capabilities are 
 ## Quick start
 
 The project entry runs the end-to-end smoke case from this checkout.
-Use a sibling Language release CLI and Stdlib checkout. Run one battery
+Use Gen-10 on PATH and a sibling Stdlib checkout. Run one battery
 by selecting its argument vector from `.mncs/project.json`. For example,
 to check the in-memory pipe operations on WebAssembly, run
 
 ```bash
-env MNCS_LIBRARY_PATH=src:../mncs-stdlib/library ../mncs-language/target/release/mncs experiment run tests/native/pipes.mncs --backend mncs-portable-wasm-mvp --corpus tests/corpora/pipes.json --output-dir target/pipes/mncs-portable-wasm-mvp
+bin/mncs-web pipes --backend mncs-portable-wasm-mvp --output-dir target/pipes/mncs-portable-wasm-mvp
 ```
 
 The compiler returns case identities, statuses, step counts and
 expectation comparisons. Keep output directories separate by backend.
+
+Run `bin/mncs-web source-parser` to inspect parser compilation. On Windows
+use `mncs-gen10.exe run-launcher bin/mncs-web source-parser` with the
+Compiler inventory-closure update for drive-letter paths. Older builds
+can set `MNCS_WEB_SRC=src` when running from the Web root.
+
+[CI](.github/workflows/ci.yml) checks every case on five Linux backends
+and repeats WebAssembly on Windows. The receipts retain compiler
+`UNKNOWN` verdicts even when all expected HTTP results match.
