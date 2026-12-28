@@ -14,6 +14,7 @@ fn span(buf: [byte; up_to 1024], start: u64, size: u64, expected: [byte; up_to 1
 }
 
 fn check_percent() -> (result: bool) {
+    if query.byte_at([97], 2, 1) != 0 || query.byte_at([97], 0, 0) != 0 || query.byte_at([97], 2, 0) != 97 { return false; }
     let buf: [byte; up_to 1024] = [122, 122, 122, 97, 61, 37, 50, 48, 38, 98, 61, 37, 50, 71];
     return query.pairs_valid(buf,buf.len,3,6) && !query.pairs_valid(buf,buf.len,9,5)
         && !query.pairs_valid([97, 61, 37],4,0,4) && !query.pairs_valid([97, 61, 37, 50],4,0,4)

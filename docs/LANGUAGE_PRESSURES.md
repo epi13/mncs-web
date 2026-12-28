@@ -359,44 +359,29 @@ mncs-engine (device streams).
 Evidence/tests: `src/web/transport.mncs`, ARCHITECTURE.md transport
 section.
 
-## WEB-P-009 — Bounds obligations stay UNKNOWN (proof/contracts ceiling)
+## WEB-P-009 — Bounds proofs for guarded projections
 
-- Status: open
-- Severity: minor (honesty preserved; automation missing)
+- Status: partially resolved on Gen-10 compiler dba9446
+- Severity: minor
 - Category: proofs/contracts
 
-What mncs-web was trying to implement: discharging "cursor never
-exceeds input bounds" statically for the guarded-projection discipline
-(`slot` clamped to a valid index before every dynamic projection), so
-the parser's hot loop carries no residual runtime checks.
+The parser needs to prove each projected index fits the current sequence
+length. A caller-supplied length can exceed the actual buffer length.
+The query and router byte_at helpers now clamp that length before testing
+the index. An out-of-buffer read returns the same zero sentinel as an
+out-of-span read.
 
-Expected behavior: the obligation system discharges checks the
-programmer has made statically redundant (clamped index, capacity
-proof), or names the exact missing lemma.
+Run `mncs obligations src/web/query.mncs` and repeat for router, method,
+uri and version. The sequence-index-bounds obligations for both changed
+helpers moved from UNKNOWN to PASS. Across these five modules, six index
+checks pass and nine remain UNKNOWN (four in query, four in router and
+one in uri). The remaining projections involve loop cursors, wrapped
+offsets or record fields. Keep runtime checks in place.
 
-Actual behavior: every dynamic projection retains a RuntimeChecked
-obligation in UNKNOWN state (visible as CMP301 notes); the code is
-correct by construction plus runtime checks, but the proof system
-contributes no discharge and no check can be removed. The
-clamp-then-project pattern (borrowed from `mncs.std.text_scan.v1`) is
-provably safe by inspection yet indistinguishable from unguarded
-indexing in the obligation ledger.
-
-Current workaround: none needed for soundness (runtime checks hold);
-the pressure is the absence of proof leverage, not a workaround.
-
-Cost: defense-in-depth checks that a stronger system could erase;
-no machine-checked connection between the clamp and the projection.
-
-Desired capability: bound-clamp discharge rules (or an explicit
-"checked-index" form whose obligation the kernel closes by
-construction).
-
-Other projects likely affected: every bounds-sensitive MNCS program.
-
-Evidence/tests: CMP301 notes on every `source-study` run; the guarded
-projection discipline documented in `src/web/method.mncs`
-(`token_valid`) and ARCHITECTURE.md.
+The queries and routes corpora cover oversized and zero logical lengths
+and a valid byte with an oversized logical length. All 30 portable Wasm
+cases met their expectations. Both experiments retain UNKNOWN compilation
+obligations. This evidence covers individual accesses, not check elimination.
 
 ## WEB-P-010 — No growable buffers (fixed capacities are structural)
 
