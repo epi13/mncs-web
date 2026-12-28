@@ -30,3 +30,8 @@ the CLI path, Web root and Stdlib root. It checks exact wire bytes for
 health, a user route and a missing route, plus oversized input and grant
 refusals. Only bind in a trusted local environment. A loopback connection
 does not authenticate the peer.
+
+With the TCP-enabled compiler installed as `mncs-gen10`, the equivalent
+launcher commands are `bin/mncs-web tcp-server --grant-tcp-listen 127.0.0.1:0`
+and `bin/mncs-web tcp-client --grant-tcp-connect "127.0.0.1:$PORT"`.
+The caller supplies both grants explicitly.

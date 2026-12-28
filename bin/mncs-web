@@ -734,6 +734,46 @@
           }
         ]
       }
+    },
+    "tcp-server": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "run-app",
+        {
+          "relative": "../examples/tcp/server.json"
+        },
+        "--library",
+        {
+          "relative": "../src"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-stdlib/library"
+        },
+        "--step-budget",
+        "32000000"
+      ]
+    },
+    "tcp-client": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "run-app",
+        {
+          "relative": "../examples/tcp/client.json"
+        },
+        "--library",
+        {
+          "relative": "../src"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-stdlib/library"
+        },
+        "--step-budget",
+        "32000000"
+      ]
     }
   }
 }

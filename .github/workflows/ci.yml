@@ -57,6 +57,18 @@ jobs:
             git apply --cached "../compiler/bootstrap/gen10/$patch.patch"
           done
           git checkout-index -f -a
+      - uses: actions/checkout@v6
+        if: runner.os == 'Linux' && matrix.backend == 'mncs-portable-wasm-mvp'
+        with:
+          repository: epi13/mncs-compiler
+          ref: aa16f661be6677e0880cf9a92f4733e9cc9c6633
+          path: compiler
+          sparse-checkout: bootstrap/gen10
+          persist-credentials: false
+      - name: Enable the Unix TCP exchange runtime
+        if: runner.os == 'Linux' && matrix.backend == 'mncs-portable-wasm-mvp'
+        working-directory: bootstrap
+        run: bash ../compiler/bootstrap/gen10/apply-unix.sh
       - name: Build Gen-10
         working-directory: bootstrap
         run: cargo build --locked --release -p mncs-cli
@@ -99,6 +111,27 @@ jobs:
               "$out/result.json" > "target/receipts/$name-$BACKEND.json"
           done < <(jq -r --arg b "$BACKEND" '.contracts.tests[].command.argv | select(.[3]==$b) | @tsv' .mncs/project.json | tr -d '\r')
           jq -se 'length == 20 and ([.[].cases[]] | length) == 500' target/receipts/*-"$BACKEND".json
+      - name: Verify the native loopback health response
+        if: runner.os == 'Linux' && matrix.backend == 'mncs-portable-wasm-mvp'
+        shell: bash
+        working-directory: mncs-web
+        run: |
+          export PATH="$PWD/../bootstrap/target/release:$PATH"
+          if bin/mncs-web tcp-server </dev/null; then exit 1; fi
+          bin/mncs-web tcp-server --grant-tcp-listen 127.0.0.1:0 </dev/null 2>target/listen.log &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..600}; do
+            if grep -q '^mncs tcp_listen ready ' target/listen.log; then break; fi
+            kill -0 "$server" || { cat target/listen.log; exit 1; }
+            sleep 0.1
+          done
+          port=$(sed -n 's/^mncs tcp_listen ready 127\.0\.0\.1:\([0-9]*\)$/\1/p' target/listen.log)
+          test -n "$port"
+          bin/mncs-web tcp-client --grant-tcp-connect "127.0.0.1:$port" </dev/null > target/response
+          wait "$server"
+          trap - EXIT
+          printf 'HTTP/1.1 200 OK\r\nContent-Length: 15\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{"status":"ok"}' | cmp - target/response
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
