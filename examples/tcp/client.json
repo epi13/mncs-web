@@ -1,0 +1,13 @@
+{
+  "schema_version": "mncs.native-application/1",
+  "application_identity": "web.example.client",
+  "source": "client.mncs",
+  "module": "web.example.client.v1",
+  "entry_function": "main",
+  "profile": "0.19",
+  "required_capabilities": [
+    "tcp_connect"
+  ],
+  "tcp_exchange": "tcp_connect",
+  "stdin_limit": 0
+}

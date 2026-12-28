@@ -1,0 +1,12 @@
+mncs 0.19;
+module web.example.server.v1;
+use mncs.std.application.v1 as app;
+use web.app.v1 as http;
+use web.encode.v1 as encode;
+fn main(ctx: app.ApplicationContext) -> (result: app.ApplicationExit) {
+    let response: encode.EncodeOut = http.serve_bytes(ctx.stdin, ctx.stdin.len, 512, 512, 32, 1024, 1024);
+    if response.truncated || response.length > 1024 {
+        return app.ApplicationExit { exit_code: 1, stdout: [], stderr: [] };
+    }
+    return app.ApplicationExit { exit_code: 0, stdout: response.data[0..response.length], stderr: [] };
+}

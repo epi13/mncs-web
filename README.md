@@ -25,6 +25,9 @@ staging, round-trip laws, memory-backed pipes and deterministic routing.
 The [native checks](tests/README.md) exercise a request through its
 handler and back to exact response bytes on five backends.
 
+The [Gen-10 TCP example](examples/tcp/README.md) runs a client and the
+existing HTTP handler over an explicitly granted loopback connection.
+
 ## Initial scope
 
 - HTTP request/response primitives and routing
