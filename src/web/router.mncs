@@ -104,10 +104,15 @@ fn prefix_eq(
     path_start: u64,
     want: u64
 ) -> (result: bool) {
+    if want == 0 { return true; }
+    if buf.len == 0 || want > route.pattern.len { return false; }
+    let limit: u64 = select(hlen <= buf.len, hlen, buf.len);
+    if path_start > limit { return false; }
+    if want > limit - path_start { return false; }
     iterate i over buf carrying ok: bool = true {
         let live: bool = i < want;
-        let aslot: u64 = select(live, i, 0);
-        let bslot: u64 = select(live && path_start +% i < hlen, path_start +% i, 0);
+        let aslot: u64 = select(live && i < route.pattern.len, i, 0);
+        let bslot: u64 = select(live && path_start +% i < limit, path_start +% i, 0);
         next ok = ok && select(live, route.pattern[aslot] == buf[bslot], true);
     }
     return ok;
@@ -137,6 +142,10 @@ fn param_match(
     path_start: u64,
     path_len: u64
 ) -> (result: bool) {
+    if buf.len == 0 { return false; }
+    let limit: u64 = select(hlen <= buf.len, hlen, buf.len);
+    if path_start > limit { return false; }
+    if path_len > limit - path_start { return false; }
     if path_len <= route.prefix_len {
         return false;
     }
@@ -145,7 +154,7 @@ fn param_match(
     }
     iterate i over buf carrying clean: bool = true {
         let at: u64 = path_start +% route.prefix_len +% i;
-        let live: bool = route.prefix_len +% i < path_len && at < hlen;
+        let live: bool = route.prefix_len +% i < path_len && at < limit;
         let slot: u64 = select(live, at, 0);
         next clean = clean && select(live, !(buf[slot] == 47), true);
     }
@@ -164,12 +173,12 @@ fn route_match(
         return RouteOut { found: false, handler: 0, param_start: 0, param_len: 0, has_param: false, path_exists: false };
     }
     let hlen: u64 = select(buflen <= buf.len, buflen, buf.len);
-    if path_start >= hlen || path_start +% path_len > hlen {
+    if path_start >= hlen || path_len > hlen -% path_start {
         return RouteOut { found: false, handler: 0, param_start: 0, param_len: 0, has_param: false, path_exists: false };
     }
     iterate i over table.routes carrying acc: RouteOut = RouteOut { found: false, handler: 0, param_start: 0, param_len: 0, has_param: false, path_exists: false } {
         let live: bool = i < table.count && !acc.found;
-        let slot: u64 = select(live, i, 0);
+        let slot: u64 = select(live && i < table.routes.len, i, 0);
         next acc = fold_route(acc, table.routes[slot], buf, hlen, method, path_start, path_len, live);
     }
     return acc;

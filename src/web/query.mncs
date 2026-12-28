@@ -114,12 +114,13 @@ fn key_eq(
     }
     let hlen: u64 = select(buflen <= buf.len, buflen, buf.len);
     let khlen: u64 = select(key_len <= key.len, key_len, key.len);
-    if start +% len > hlen {
+    if start > hlen || len > khlen { return false; }
+    if len > hlen - start {
         return false;
     }
     iterate i over buf carrying ok: bool = true {
         let live: bool = i < len;
-        let aslot: u64 = select(live, start +% i, 0);
+        let aslot: u64 = select(live && start +% i < hlen, start +% i, 0);
         let bslot: u64 = select(live && i < khlen, i, 0);
         next ok = ok && select(live, buf[aslot] == key[bslot], true);
     }

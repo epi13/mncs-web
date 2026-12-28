@@ -361,27 +361,23 @@ section.
 
 ## WEB-P-009 — Bounds proofs for guarded projections
 
-- Status: partially resolved on Gen-10 compiler dba9446
+- Status: partially resolved with the Gen-10 guarded slot proof
 - Severity: minor
 - Category: proofs/contracts
 
-The parser needs to prove each projected index fits the current sequence
-length. A caller-supplied length can exceed the actual buffer length.
-The query and router byte_at helpers now clamp that length before testing
-the index. An out-of-buffer read returns the same zero sentinel as an
-out-of-span read.
-
 Run `mncs obligations src/web/query.mncs` and repeat for router, method,
-uri and version. The sequence-index-bounds obligations for both changed
-helpers moved from UNKNOWN to PASS. Across these five modules, six index
-checks pass and nine remain UNKNOWN (four in query, four in router and
-one in uri). The remaining projections involve loop cursors, wrapped
-offsets or record fields. Keep runtime checks in place.
+uri and version. All 15 sequence-index-bounds checks in these five modules
+now pass with the updated compiler. The previous baseline had six passes.
 
-The queries and routes corpora cover oversized and zero logical lengths
-and a valid byte with an oversized logical length. All 30 portable Wasm
-cases met their expectations. Both experiments retain UNKNOWN compilation
-obligations. This evidence covers individual accesses, not check elimination.
+Query and router reject spans exceeding the actual input, including lengths
+that would wrap an end offset. Guards compare the selected index with a
+clamped length or a fixed array length on the same iteration. The zero
+fallback requires a nonempty sequence.
+
+Queries, routes and service exercise 45 portable Wasm cases including
+oversized patterns, truncated keys and wrapped starts. These results cover
+index safety in the named modules. Other compilation obligations remain
+UNKNOWN, and runtime check elimination is still open.
 
 ## WEB-P-010 — No growable buffers (fixed capacities are structural)
 
