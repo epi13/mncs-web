@@ -24,7 +24,8 @@ fn byte_at(buf: [byte; up_to 1024], hlen: u64, idx: u64) -> (result: byte) {
     if buf.len == 0 {
         return 0;
     }
-    if idx < hlen {
+    let limit: u64 = select(hlen <= buf.len, hlen, buf.len);
+    if idx < limit {
         return buf[idx];
     }
     return 0;
