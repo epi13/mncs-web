@@ -41,10 +41,9 @@ jobs:
           path: bootstrap
           persist-credentials: false
       - uses: actions/checkout@v6
-        if: runner.os == 'Windows'
         with:
           repository: epi13/mncs-compiler
-          ref: 9ccfdb1917e0ae05fdb7394cf05e5e25cd3d6bf4
+          ref: 4c1068cff0252a498b628d65c4c8876ce6d9db39
           path: compiler
           sparse-checkout: bootstrap/gen10
           persist-credentials: false
@@ -57,14 +56,13 @@ jobs:
             git apply --cached "../compiler/bootstrap/gen10/$patch.patch"
           done
           git checkout-index -f -a
-      - uses: actions/checkout@v6
-        if: runner.os == 'Linux' && matrix.backend == 'mncs-portable-wasm-mvp'
-        with:
-          repository: epi13/mncs-compiler
-          ref: aa16f661be6677e0880cf9a92f4733e9cc9c6633
-          path: compiler
-          sparse-checkout: bootstrap/gen10
-          persist-credentials: false
+      - name: Enable static proofs
+        if: runner.os == 'Linux' && matrix.backend != 'mncs-portable-wasm-mvp'
+        working-directory: bootstrap
+        shell: bash
+        run: |
+          git apply --cached ../compiler/bootstrap/gen10/static-proofs.patch
+          git checkout-index -f crates/mncs-model/src/obligations.rs crates/mncs-compiler/src/frontend.rs
       - name: Enable the Unix TCP exchange runtime
         if: runner.os == 'Linux' && matrix.backend == 'mncs-portable-wasm-mvp'
         working-directory: bootstrap
@@ -72,6 +70,17 @@ jobs:
       - name: Build Gen-10
         working-directory: bootstrap
         run: cargo build --locked --release -p mncs-cli
+      - name: Check static proof execution and repository obligations
+        shell: bash
+        run: |
+          cli=bootstrap/target/release/mncs
+          if [[ "$RUNNER_OS" == Windows ]]; then cli+=.exe; fi
+          python -I compiler/bootstrap/gen10/check_static_proofs.py "$cli"
+          python -I compiler/bootstrap/gen10/check_proof_joins.py "$cli"
+          "$cli" obligations mncs-web/src/web/status.mncs | jq -e '
+            .obligations | select(length > 0 and all(.[]; .status == "PASS" or .status == "UNKNOWN"))
+            | {proved: map(select(.status == "PASS")) | length, unresolved: map(select(.status == "UNKNOWN")) | length}
+            | select(.proved > 0 and .unresolved == 0)'
       - name: Install LLVM tools
         if: matrix.backend == 'mncs-llvm-ir'
         run: sudo apt-get update && sudo apt-get install -y llvm clang
