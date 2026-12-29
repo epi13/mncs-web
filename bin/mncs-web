@@ -755,6 +755,26 @@
         "32000000"
       ]
     },
+    "tcp-headers": {
+      "program": "@self",
+      "skip": 1,
+      "prefix": [
+        "run-app",
+        {
+          "relative": "../examples/tcp/headers.json"
+        },
+        "--library",
+        {
+          "relative": "../src"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-stdlib/library"
+        },
+        "--step-budget",
+        "32000000"
+      ]
+    },
     "tcp-client": {
       "program": "@self",
       "skip": 1,

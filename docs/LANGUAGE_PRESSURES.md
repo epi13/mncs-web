@@ -47,7 +47,9 @@ model, authority, backend portability all belong to the language).
 Gen-10 update: [the TCP example](../examples/tcp/README.md) uses separate
 application descriptors and endpoint grants to connect two MNCS processes.
 The server calls the production HTTP parser, router and encoder. The host
-owns one bounded connection. Source-level socket operations, persistent
+owns one bounded connection. With Gen-10 `7e17350`, the `tcp-headers` route
+accepts a bodyless request through CRLF CRLF without waiting for peer EOF.
+The original `tcp-server` route keeps EOF framing. Source-level socket operations, persistent
 handles, incremental reads and backpressure remain open.
 
 Original workaround: `web.transport.v1` is a memory-backed `Pipe` with

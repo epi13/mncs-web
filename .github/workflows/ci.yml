@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: epi13/mncs-compiler
-          ref: 4c1068cff0252a498b628d65c4c8876ce6d9db39
+          ref: 7e17350c2b4ad0400dd0abf751ee8103b495229f
           path: compiler
           sparse-checkout: bootstrap/gen10
           persist-credentials: false
@@ -126,21 +126,28 @@ jobs:
         working-directory: mncs-web
         run: |
           export PATH="$PWD/../bootstrap/target/release:$PATH"
-          if bin/mncs-web tcp-server </dev/null; then exit 1; fi
-          bin/mncs-web tcp-server --grant-tcp-listen 127.0.0.1:0 </dev/null 2>target/listen.log &
-          server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
-          for i in {1..600}; do
-            if grep -q '^mncs tcp_listen ready ' target/listen.log; then break; fi
-            kill -0 "$server" || { cat target/listen.log; exit 1; }
-            sleep 0.1
+          for route in tcp-server tcp-headers; do
+            if bin/mncs-web "$route" </dev/null; then exit 1; fi
+            bin/mncs-web "$route" --grant-tcp-listen 127.0.0.1:0 </dev/null 2>target/listen.log &
+            server=$!
+            trap 'kill "$server" 2>/dev/null || true' EXIT
+            for i in {1..3000}; do
+              if grep -q '^mncs tcp_listen ready ' target/listen.log; then break; fi
+              kill -0 "$server" || { cat target/listen.log; exit 1; }
+              sleep 0.1
+            done
+            port=$(sed -n 's/^mncs tcp_listen ready 127\.0\.0\.1:\([0-9]*\)$/\1/p' target/listen.log)
+            test -n "$port"
+            if [[ "$route" == tcp-server ]]; then
+              bin/mncs-web tcp-client --grant-tcp-connect "127.0.0.1:$port" </dev/null > target/response
+            else
+              curl -q --noproxy '*' --http1.1 --max-time 15 --fail --silent --show-error \
+                --include "http://127.0.0.1:$port/health" > target/response
+            fi
+            wait "$server"
+            trap - EXIT
+            printf 'HTTP/1.1 200 OK\r\nContent-Length: 15\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{"status":"ok"}' | cmp - target/response
           done
-          port=$(sed -n 's/^mncs tcp_listen ready 127\.0\.0\.1:\([0-9]*\)$/\1/p' target/listen.log)
-          test -n "$port"
-          bin/mncs-web tcp-client --grant-tcp-connect "127.0.0.1:$port" </dev/null > target/response
-          wait "$server"
-          trap - EXIT
-          printf 'HTTP/1.1 200 OK\r\nContent-Length: 15\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{"status":"ok"}' | cmp - target/response
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

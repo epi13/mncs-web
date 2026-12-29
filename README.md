@@ -27,6 +27,8 @@ handler and back to exact response bytes on five backends.
 
 The [Gen-10 TCP example](examples/tcp/README.md) runs a client and the
 existing HTTP handler over an explicitly granted loopback connection.
+The [header-delimited listener](examples/tcp/README.md#bodyless-http-requests-from-curl)
+also accepts a bodyless HTTP/1.1 request from curl.
 
 ## Initial scope
 
